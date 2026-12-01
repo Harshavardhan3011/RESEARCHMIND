@@ -65,6 +65,29 @@ class RetrievalTests(unittest.TestCase):
         with self.assertRaises(ModelUnavailable):
             retrieve([Passage("P001", 1, "text")], "topic", embed=lambda _: [[float("nan")]] * 5)
 
+    def test_hybrid_retrieval_recovers_exact_dataset_identifier(self):
+        passages = [
+            Passage("P001", 1, "We trained a plant disease classifier on greenhouse photos."),
+            Passage("P001", 7, "The PlantVillage-38 release was used for external evaluation."),
+            Passage("P001", 8, "The authors compared feature extraction strategies."),
+        ]
+        vectors = [[1, 0]] * 4 + [[1, 0], [0, 1], [-1, 0]]
+        ranked = retrieve(passages, "PlantVillage-38", limit=1, embed=lambda _: vectors)
+        self.assertEqual(ranked, [passages[1]])
+
+    def test_hybrid_retrieval_keeps_distinct_query_intents(self):
+        passages = [
+            Passage("P001", 1, "Neural network classification."),
+            Passage("P001", 2, "Neural network classification."),
+            Passage("P001", 3, "The datasets and experimental setup included evaluation."),
+            Passage("P001", 4, "Study findings and measured performance varied."),
+            Passage("P001", 5, "Study limitations and future work."),
+        ]
+        ranked = retrieve(
+            passages, "neural classification", embed=lambda texts: [[1, 0]] * len(texts),
+        )
+        self.assertEqual([passage.page for passage in ranked], [1, 3, 4, 5])
+
     @unittest.skipUnless(os.environ.get("RESEARCHMIND_REAL_RETRIEVAL") == "1", "requires MiniLM")
     def test_real_minilm_finds_relevant_page(self):
         passages = [
@@ -80,7 +103,9 @@ class RetrievalTests(unittest.TestCase):
     @patch("backend.ai_engine.analysis.ChatProvider")
     def test_fixture_with_real_retrieval_and_mock_llm(self, provider):
         provider.return_value.generate.side_effect = [
-            *extract_responses(), {"gaps": FIXTURE["analysis"]["gaps"]},
+            *extract_responses(),
+            {"gaps": FIXTURE["analysis"]["gaps"]},
+            {"reviews": [{"id": 1, "supported": True}]},
         ]
         result = analyze(FIXTURE["paper_records"], FIXTURE["analysis_request"]["topic"])
         self.assertEqual(result, FIXTURE["analysis"])
@@ -102,8 +127,12 @@ class AnalysisTests(unittest.TestCase):
     def test_fixture_matches_analysis_contract(self):
         gap = deepcopy(FIXTURE["analysis"]["gaps"][0])
         gap["evidence"][0]["quote"] = gap["evidence"][0]["quote"].replace(" images ", "  images\n")
-        self.provider.generate.side_effect = [*extract_responses(), {"gaps": [gap]}]
+        self.provider.generate.side_effect = [
+            *extract_responses(), {"gaps": [gap]}, {"reviews": [{"id": 1, "supported": True}]},
+        ]
         self.assertEqual(analyze(self.papers, self.topic), FIXTURE["analysis"])
+        audit = self.provider.generate.call_args.args[1]["candidates"][0]
+        self.assertIn(audit["evidence"][0]["quote"], audit["evidence"][0]["context"])
 
     def test_gaps_with_wrong_page_altered_quote_or_no_evidence_are_removed(self):
         valid = FIXTURE["analysis"]["gaps"][0]
@@ -118,6 +147,35 @@ class AnalysisTests(unittest.TestCase):
         result = analyze(self.papers, self.topic)
         self.assertEqual(result["gaps"], [])
         self.assertIn("No research gap hypothesis had verifiable evidence.", result["warnings"])
+        self.assertEqual(self.provider.generate.call_count, 3)
+
+    def test_reviews_reject_valid_quotes_with_an_unsupported_claim(self):
+        valid = FIXTURE["analysis"]["gaps"][0]
+        contradicted = dict(valid, description="Both papers evaluated images from many farms.")
+        self.provider.generate.side_effect = [
+            *extract_responses(),
+            {"gaps": [valid, contradicted]},
+            {"reviews": [{"id": 2, "supported": False}, {"id": 1, "supported": True}]},
+        ]
+        result = analyze(self.papers, self.topic)
+        self.assertEqual(result["gaps"], [valid])
+        self.assertIn("Removed a candidate gap whose citations did not support its claim.", result["warnings"])
+
+    def test_missing_invalid_or_unavailable_review_withholds_gaps(self):
+        for verdict in (
+            {"reviews": []},
+            {"reviews": [{"id": 1, "supported": "true"}]},
+            {"reviews": [{"id": 1, "supported": True}, {"id": 1, "supported": True}]},
+            ModelUnavailable("Provider timed out."),
+        ):
+            with self.subTest(verdict=verdict):
+                self.provider.generate.side_effect = [
+                    *extract_responses(), {"gaps": FIXTURE["analysis"]["gaps"]}, verdict,
+                ]
+                result = analyze(self.papers, self.topic)
+                self.assertEqual(result["gaps"], [])
+                self.assertEqual(result["summaries"], FIXTURE["analysis"]["summaries"])
+                self.assertTrue(any("withheld" in warning for warning in result["warnings"]))
 
     def test_missing_summary_evidence_and_one_paper_return_warnings(self):
         response = next(extract_responses())

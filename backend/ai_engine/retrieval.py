@@ -1,6 +1,8 @@
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 import os
+import re
 from threading import Lock
 
 import numpy as np
@@ -9,6 +11,52 @@ from .errors import ModelUnavailable
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 MODEL_LOCK = Lock()
+WORD = re.compile(r"[^\W_]+(?:[-._/][^\W_]+)*")
+RRF_K = 60
+
+
+def _terms(text):
+    for word in WORD.findall(text.casefold()):
+        yield word
+        # Index both the complete identifier and its components (PlantVillage-38, ResNet-50).
+        parts = re.split(r"[-._/]", word)
+        if len(parts) > 1:
+            yield from parts
+
+
+def _bm25(texts, queries):
+    counts = [Counter(_terms(text)) for text in texts]
+    lengths = np.array([sum(count.values()) for count in counts])
+    average = lengths.mean() or 1
+    k1, b = 1.2, 0.75
+    normalization = k1 * (1 - b + b * lengths / average)
+    query_terms = [set(_terms(query)) for query in queries]
+    term_scores = {}
+    for term in set().union(*query_terms):
+        frequencies = np.array([count[term] for count in counts])
+        document_frequency = np.count_nonzero(frequencies)
+        idf = np.log1p((len(texts) - document_frequency + 0.5) / (document_frequency + 0.5))
+        term_scores[term] = idf * frequencies * (k1 + 1) / (frequencies + normalization)
+    scores = np.zeros((len(queries), len(texts)))
+    for row, terms in enumerate(query_terms):
+        for term in sorted(terms):
+            scores[row] += term_scores[term]
+    return scores
+
+
+def _fused_rankings(semantic, lexical, window):
+    rankings = []
+    for semantic_row, lexical_row in zip(semantic, lexical):
+        semantic_order = np.argsort(-semantic_row, kind="stable")
+        lexical_order = np.argsort(-lexical_row, kind="stable")
+        lexical_matches = [index for index in lexical_order if lexical_row[index] > 0]
+        scores = np.zeros(len(semantic_row))
+        for ranking in (semantic_order[:window], lexical_matches[:window]):
+            for rank, index in enumerate(ranking, start=1):
+                scores[index] += 1 / (RRF_K + rank)
+        # Use semantic order to break ties, including when there are no keyword hits.
+        rankings.append(sorted(semantic_order, key=lambda index: -scores[index]))
+    return rankings
 
 
 @dataclass(frozen=True)
@@ -75,23 +123,29 @@ def encode_texts(texts):
 
 
 def retrieve(passages, query, *, per_query=2, limit=8, embed=encode_texts):
-    """Rank a single paper's passages across topic and extraction queries."""
-    if not passages:
+    """Fuse semantic and keyword rankings, then reserve coverage across query intents."""
+    if not passages or per_query <= 0 or limit <= 0:
         return []
+    unique_passages = {}
+    for passage in passages:
+        unique_passages.setdefault(passage.text.casefold(), passage)
+    passages = list(unique_passages.values())
     queries = [
         query,
         "Research study methods, experimental setup, datasets and evaluation protocol",
         "Study findings, experimental results and measured performance",
         "Study limitations, missing evaluations and future work",
     ]
-    vectors = np.asarray(embed(queries + [passage.text for passage in passages]), dtype=float)
+    texts = [passage.text for passage in passages]
+    vectors = np.asarray(embed(queries + texts), dtype=float)
     if (
         vectors.ndim != 2 or vectors.shape[0] != len(queries) + len(passages)
         or not vectors.shape[1] or not np.isfinite(vectors).all()
     ):
         raise ModelUnavailable("The embedding model returned invalid vectors.")
     vectors = _normalize(vectors)
-    scores = vectors[:len(queries)] @ vectors[len(queries):].T
-    rankings = np.argsort(-scores, axis=1, kind="stable")
-    selected = dict.fromkeys(int(index) for column in rankings[:, :per_query].T for index in column)
+    semantic = vectors[:len(queries)] @ vectors[len(queries):].T
+    rankings = _fused_rankings(semantic, _bm25(texts, queries), window=max(limit, per_query) * 2)
+    by_priority = zip(*(ranking[:per_query] for ranking in rankings))
+    selected = dict.fromkeys(index for same_rank in by_priority for index in same_rank)
     return [passages[index] for index in list(selected)[:limit]]

@@ -3,9 +3,10 @@
 The engine accepts normalized full-text records through `analyze(papers, topic)` and returns the [Analysis contract](../contracts/README.md). The comparison fields come from each paper's summary.
 
 1. Split each PDF page into 350-word chunks with up to 60 words of overlap. Keep paper IDs and original PDF page numbers.
-2. Embed passages with [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). Pool token windows for long passages and rank them with normalized NumPy cosine similarity using the topic, methods and data, findings, and limitations.
+2. Embed passages with [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) and rank them with NumPy cosine similarity. Pool token windows for long passages and use BM25 to recover exact terms such as dataset identifiers. Combine rank positions with [reciprocal rank fusion](https://doi.org/10.1145/1571941.1572114). Select distinct passages across topic, methods and data, findings, and limitations queries for each paper.
 3. Ask the configured LLM to extract structured summaries from each paper's top passages and compare those summaries to propose hypotheses for the selected set.
-4. Check citations against both the supplied passage and the original PDF page, with whitespace normalized. Discard an entire gap when any of its citations fails validation. A matched quote establishes that the words appear on the page. Human review can assess whether it supports the interpretation.
+4. Check citations against both the supplied passage and the original PDF page, with whitespace normalized. Discard an entire gap when any citation fails validation.
+5. Send surviving candidates, verified quotes, and nearby source text to a separate review call on the configured LLM. The reviewer checks whether the text supports the claim and its scope. If the review is unavailable or malformed, return the summaries with a warning and withhold the gaps. The review adds one provider call when candidate gaps pass citation checks. Human review is still useful for research decisions.
 
 ## Local setup
 
