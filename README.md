@@ -131,9 +131,8 @@ See the [AI engine guide](https://github.com/Harshavardhan3011/RESEARCHMIND/blob
 
 | Member | Responsibilities |
 | --- | --- |
-| **Harsha Vardhan** | Project leadership, AI/ML development, and system integration |
+| **Harsha Vardhan** | Project leadership, AI/ML development, system integration, frontend development, and UI/UX design |
 | **Kishan** | Backend development, database, and API integration |
-| **Prakrathi** | Frontend development and UI/UX design |
 | **Spoorthi** | Research data integration, AI evaluation, quality assurance, and documentation |
 
 ## Development branches
