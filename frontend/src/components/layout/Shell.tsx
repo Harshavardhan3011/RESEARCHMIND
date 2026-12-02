@@ -11,7 +11,7 @@ const navigation = [
   { path: '/workspace', label: 'Workspace', icon: LayoutDashboard },
   { path: '/explore', label: 'Explore papers', icon: Search },
   { path: '/library', label: 'Paper library', icon: BookOpen },
-  { path: '/analysis', label: 'AI analysis', icon: FlaskConical },
+  { path: '/analysis', label: 'Analysis', icon: FlaskConical },
   { path: '/comparison', label: 'Comparison', icon: GitCompareArrows },
   { path: '/insights', label: 'Research insights', icon: Lightbulb },
 ]

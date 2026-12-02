@@ -35,7 +35,7 @@ export function AnalysisPage() {
   }
 
   return <div className="page-stack">
-    <PageHeading title="AI analysis" description="Extract study details, compare selected papers, and verify evidence for proposed gaps."
+    <PageHeading title="Analysis" description="Extract study details, compare selected papers, and verify evidence for proposed gaps."
       action={mockMode ? <Button variant="outline" onClick={() => loadSelection(sampleTopic, samplePapers)} disabled={pending}>Load sample study</Button> : undefined} />
     <form className="panel page-stack" onSubmit={(event) => { event.preventDefault(); submitAnalysis() }}>
       <div className="section-heading"><span className="feature-icon lavender"><FlaskConical size={21} /></span><div><h2>Configure analysis</h2><p>{selected.length} full-text {selected.length === 1 ? 'paper' : 'papers'} selected</p></div></div>
@@ -50,7 +50,7 @@ export function AnalysisPage() {
       {selected.length === 1 && <Notice>One paper supports summarization. Select another paper for comparison and gap discovery.</Notice>}
       {mutation.isError && <Notice error retry={canRun ? submitAnalysis : undefined}>{errorMessage(mutation.error)}</Notice>}
       {pending && <div className="analysis-pending" role="status"><LoaderCircle className="spinner" size={20} /> Analyzing your papers and checking evidence…</div>}
-      <div className="form-actions"><Button type="submit" disabled={!canRun}><FlaskConical size={17} /> {pending ? 'Analyzing…' : 'Run AI analysis'}</Button></div>
+      <div className="form-actions"><Button type="submit" disabled={!canRun}><FlaskConical size={17} /> {pending ? 'Analyzing…' : 'Run analysis'}</Button></div>
     </form>
   </div>
 }
