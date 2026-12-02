@@ -25,7 +25,7 @@ export function Workspace() {
   const milestones = [
     { label: 'Set a research topic', detail: 'Define what you want to investigate.', done: Boolean(topic.trim()) },
     { label: 'Select full-text papers', detail: 'Choose saved PDFs in your library.', done: selected.length > 0 },
-    { label: 'Run analysis', detail: 'Extract methods, findings, and limitations.', done: Boolean(report) },
+    { label: 'Run AI analysis', detail: 'Extract methods, findings, and limitations.', done: Boolean(report) },
     { label: 'Review the evidence', detail: 'Check gap claims against the source.', done: evidenceReviewed },
   ]
   const selectedCount = selected.length + (selected.length === 1 ? ' paper' : ' papers')

@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowUpRight, BookOpen, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitCompareArrows, LayoutDashboard, Lightbulb, Menu, Moon, Orbit, PanelLeftClose, Search, Sun, X } from 'lucide-react'
+import { ArrowUpRight, BookOpen, CheckCircle2, ChevronDown, CircleHelp, FlaskConical, GitCompareArrows, LayoutDashboard, Lightbulb, Menu, Moon, Orbit, Search, Sun, X } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { health, mockMode } from '../../services/api'
 import { useWorkspace } from '../../stores/workspace'
@@ -11,13 +11,12 @@ const navigation = [
   { path: '/workspace', label: 'Workspace', icon: LayoutDashboard },
   { path: '/explore', label: 'Explore papers', icon: Search },
   { path: '/library', label: 'Paper library', icon: BookOpen },
-  { path: '/analysis', label: 'Analysis', icon: FlaskConical },
+  { path: '/analysis', label: 'AI analysis', icon: FlaskConical },
   { path: '/comparison', label: 'Comparison', icon: GitCompareArrows },
   { path: '/insights', label: 'Research insights', icon: Lightbulb },
 ]
 
 export function Shell() {
-  const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [help, setHelp] = useState(false)
@@ -60,10 +59,10 @@ export function Shell() {
     if (search.trim()) navigate('/explore?q=' + encodeURIComponent(search.trim()))
   }
 
-  return <div className={'app-shell' + (collapsed ? ' sidebar-collapsed' : '')}>
+  return <div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>
     {mobileOpen && <button className="mobile-scrim" type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-    <aside className={'sidebar' + (mobileOpen ? ' mobile-open' : '')} aria-label="Main navigation">
+    <aside className={'sidebar' + (mobileOpen ? ' mobile-open' : '')} id="main-navigation" aria-label="Main navigation">
       <Link className="brand" to="/" onClick={() => setMobileOpen(false)} aria-label="RESEARCHMIND home">
         <span className="brand-mark"><Orbit size={23} strokeWidth={1.75} /></span>
         <span className="brand-copy"><strong>RESEARCH<span>MIND</span></strong><small>Research intelligence</small></span>
@@ -77,16 +76,14 @@ export function Shell() {
         </div>
       </nav>
       <div className="sidebar-bottom">
-        <button className="sidebar-help" type="button" onClick={() => { setHelp(true); setMobileOpen(false) }} title="Help & workflow"><CircleHelp size={18} /><span>Help & workflow</span><ArrowUpRight className="help-arrow" size={15} /></button>
-        <div className="sidebar-divider" />
-        <button className="collapse-trigger" type="button" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><PanelLeftClose size={19} /><span>Collapse sidebar</span></button>
+        <button className="sidebar-help" type="button" onClick={() => { setHelp(true); setMobileOpen(false) }} aria-label="Help & workflow" title="Help & workflow"><CircleHelp size={18} /><span>Help & workflow</span><ArrowUpRight className="help-arrow" size={15} /></button>
       </div>
     </aside>
     <div className="app-main">
       <header className="topbar">
-        <div className="breadcrumbs">
-          <Button className="mobile-menu" variant="icon" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={20} /></Button>
-          <Link to="/">ResearchMind</Link><ChevronRight size={14} /><span>{label}</span>
+        <div className="header-page">
+          <Button className="mobile-menu" variant="icon" aria-label="Open navigation" aria-controls="main-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu size={20} /></Button>
+          <span className="header-page-label">{label}</span>
         </div>
         <div className="topbar-actions">
           <form className="global-search" onSubmit={submitSearch}><Search size={16} /><input ref={input} aria-label="Global paper search" placeholder="Search papers or topics" value={search} onChange={(event) => setSearch(event.target.value)} /><kbd>Ctrl K</kbd></form>
