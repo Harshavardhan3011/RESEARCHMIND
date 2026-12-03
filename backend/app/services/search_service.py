@@ -1,9 +1,8 @@
 """Academic paper search via the shared research-source adapter.
 
-The adapter (``research_sources.search_papers(query, limit)``) is supplied by the
-research-data developer. Until it is available, search returns HTTP 503 rather
-than fabricated results. Returned metadata is normalized to ``PaperMetadata`` and
-is always ``metadata_only`` (discovery metadata, not extracted full text).
+The adapter (``research_sources.search_papers(query, limit)``) uses OpenAlex.
+Provider failures return HTTP 503. Returned records are normalized to
+``PaperMetadata`` with ``metadata_only`` content status.
 """
 
 from __future__ import annotations

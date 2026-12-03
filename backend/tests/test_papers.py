@@ -8,6 +8,7 @@ import types
 from pathlib import Path
 
 import jsonschema
+import httpx
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -195,11 +196,46 @@ def test_search_parameter_validation(env):
     assert env.client.get("/api/papers/search?q=%20").status_code == 422
 
 
-def test_search_unavailable(env):
-    sys.modules.pop("research_sources", None)
+def test_search_unavailable(env, monkeypatch):
+    def rate_limited(url, **kwargs):
+        return httpx.Response(429, request=httpx.Request("GET", url), json={"error": "rate limit"})
+
+    monkeypatch.setattr("research_sources.openalex.httpx.get", rate_limited)
     response = env.client.get("/api/papers/search?q=crop")
     assert response.status_code == 503
     assert "detail" in response.json()
+
+
+def test_search_maps_openalex_metadata(env, monkeypatch):
+    requested = {}
+
+    def openalex_response(url, **kwargs):
+        requested.update(kwargs)
+        works = [{
+            "id": "https://openalex.org/W123",
+            "title": "Crop study",
+            "authorships": [{"author": {"display_name": "A. Scientist"}}],
+            "publication_year": 2024,
+            "abstract_inverted_index": {"growth": [1], "Crop": [0], "improved.": [2]},
+            "primary_location": {"landing_page_url": "https://example.org/study"},
+        }]
+        return httpx.Response(200, request=httpx.Request("GET", url), json={"results": works})
+
+    monkeypatch.setenv("OPENALEX_API_KEY", "unit-test-key")
+    monkeypatch.setattr("research_sources.openalex.httpx.get", openalex_response)
+    response = env.client.get("/api/papers/search?q=crop&limit=2")
+    assert response.status_code == 200
+    paper, = response.json()["papers"]
+    assert paper == {
+        "paper_id": "openalex-W123", "title": "Crop study", "authors": ["A. Scientist"],
+        "year": 2024, "abstract": "Crop growth improved.",
+        "source_url": "https://example.org/study", "content_status": "metadata_only",
+    }
+    assert requested["params"]["search"] == "crop"
+    assert requested["params"]["per-page"] == 2
+    assert "api_key" not in requested["params"]
+    assert requested["headers"]["Authorization"] == "Bearer unit-test-key"
+    validate(paper, "PaperMetadata")
 
 
 def test_search_result_normalization(env):

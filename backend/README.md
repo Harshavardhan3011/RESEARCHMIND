@@ -104,7 +104,7 @@ cp .env.example .env
 ### Run the server
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --env-file .env
 ```
 
 - App: <http://127.0.0.1:8000>
@@ -190,10 +190,10 @@ are never written to disk; uploads are processed in memory.
 ## 8. Academic search integration
 
 `GET /api/papers/search` calls the research-data adapter
-`research_sources.search_papers(query, limit)` when available and normalizes
-results to `PaperMetadata` (always `metadata_only`). Timeouts, rate limits,
-malformed responses, and a missing adapter all return HTTP 503 with a clear
-message — never fabricated results.
+`research_sources.search_papers(query, limit)` through [OpenAlex](https://help.openalex.org/api/authentication/).
+Results use the shared `PaperMetadata` shape with `metadata_only` content status.
+Set the optional server-side `OPENALEX_API_KEY` for a higher request allowance.
+Timeouts, rate limits, and malformed upstream responses return HTTP 503.
 
 ---
 
