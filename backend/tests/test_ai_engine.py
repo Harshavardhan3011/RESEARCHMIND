@@ -75,6 +75,18 @@ class RetrievalTests(unittest.TestCase):
         ranked = retrieve(passages, "PlantVillage-38", limit=1, embed=lambda _: vectors)
         self.assertEqual(ranked, [passages[1]])
 
+    def test_hybrid_retrieval_prioritizes_two_topic_passages_at_short_limits(self):
+        passages = [
+            Passage("P001", 1, "Powdery mildew infection."),
+            Passage("P001", 2, "Powdery mildew symptoms."),
+            Passage("P001", 3, "Research study methods, datasets and evaluation protocol."),
+        ]
+        ranked = retrieve(
+            passages, "powdery mildew", limit=2,
+            embed=lambda texts: [[1, 0]] * len(texts),
+        )
+        self.assertEqual(ranked, passages[:2])
+
     def test_hybrid_retrieval_keeps_distinct_query_intents(self):
         passages = [
             Passage("P001", 1, "Neural network classification."),

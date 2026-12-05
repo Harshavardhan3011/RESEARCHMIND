@@ -123,7 +123,7 @@ def encode_texts(texts):
 
 
 def retrieve(passages, query, *, per_query=2, limit=8, embed=encode_texts):
-    """Fuse semantic and keyword rankings, then reserve coverage across query intents."""
+    """Rank topic matches first, then reserve coverage across secondary query intents."""
     if not passages or per_query <= 0 or limit <= 0:
         return []
     unique_passages = {}
@@ -146,6 +146,9 @@ def retrieve(passages, query, *, per_query=2, limit=8, embed=encode_texts):
     vectors = _normalize(vectors)
     semantic = vectors[:len(queries)] @ vectors[len(queries):].T
     rankings = _fused_rankings(semantic, _bm25(texts, queries), window=max(limit, per_query) * 2)
-    by_priority = zip(*(ranking[:per_query] for ranking in rankings))
-    selected = dict.fromkeys(index for same_rank in by_priority for index in same_rank)
+    primary, *secondary = rankings
+    by_coverage = zip(*(ranking[:per_query] for ranking in secondary))
+    selected = dict.fromkeys(primary[:per_query])
+    for same_rank in by_coverage:
+        selected.update(dict.fromkeys(same_rank))
     return [passages[index] for index in list(selected)[:limit]]
