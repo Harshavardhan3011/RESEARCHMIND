@@ -33,12 +33,12 @@ The evaluator runs the actual retriever. It gives the retriever the annotated pa
 | Split | Quotes verified | Page hit@1 | Page hit@3 | Exact quote hit@3 |
 | --- | ---: | ---: | ---: | ---: |
 | Development | 12/12 | 2/12 | 3/12 | 3/12 |
-| Holdout | 8/8 | 4/8 | 5/8 | 3/8 |
-| Total | 20/20 | 6/20 | 8/20 | 6/20 |
+| Holdout | 8/8 | 4/8 | 6/8 | 4/8 |
+| Total | 20/20 | 6/20 | 9/20 | 7/20 |
+
+The release ranks the top two matches to the user's topic before adding passages for methods, findings, and limitations. On the same benchmark the holdout gained one page hit and one exact quote hit at rank three, with development scores unchanged. The holdout was consulted during the follow-up comparison. Treat these numbers as a retrospective check and use fresh papers to measure generalization.
 
 See [per-question evidence](../evaluation/retrieval-results.json) for the returned page order and misses. A page-level hit can still miss the required evidence span. Citation checks here verify the benchmark excerpts against the pinned source PDFs.
-
-For example, the holdout question on the F1 drop in RM09 retrieved a passage on the correct page at rank one. The returned chunks missed the marked sentence. That distinction matters when a proposed gap needs a specific quote.
 
 ## Quality assurance and limitations
 

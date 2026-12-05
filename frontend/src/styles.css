@@ -118,6 +118,9 @@ button, input, p, th, td, li { overflow-wrap: anywhere; }
 .sidebar-bottom { display: grid; gap: 8px; margin-top: auto; padding: 16px 12px; }
 .sidebar-help .help-arrow { margin-left: auto; color: var(--rail-muted); }
 .app-main { margin-left: var(--sidebar-rail); min-height: 100dvh; background: var(--canvas); }
+@media (width > 680px) and (hover: hover) {
+  .sidebar:is(:hover, :has(:focus-visible)) + .app-main { margin-left: var(--sidebar-expanded); }
+}
 .topbar { position: sticky; top: 0; z-index: 2; min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 27px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .header-page, .topbar-actions { display: flex; align-items: center; gap: 11px; }
 .header-page { min-width: 0; }
