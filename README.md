@@ -3,11 +3,11 @@
 <p align="center">🔬 AI Research-Gap Discovery Engine · Academic Mini Project</p>
 
 <p align="center">
-  <img alt="Status: Active development" src="https://img.shields.io/badge/status-active%20development-8250df">
+  <img alt="Status: Integrated release" src="https://img.shields.io/badge/status-integrated%20release-8250df">
   <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&amp;logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/React-frontend-087EA4?logo=react&amp;logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-planned%20backend-007D71?logo=fastapi&amp;logoColor=white">
-  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-planned%20database-003B57?logo=sqlite&amp;logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-backend-007D71?logo=fastapi&amp;logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-database-003B57?logo=sqlite&amp;logoColor=white">
 </p>
 
 ## Overview
@@ -22,9 +22,9 @@ Literature reviews take time, especially when the number of papers grows. Method
 
 RESEARCHMIND brings academic search, PDF analysis, structured comparison, and evidence review into one workspace. Researchers can use it to organize the literature, surface disagreements or limitations, and decide which opportunities merit further investigation. Scientific judgment and the final interpretation remain with the researcher.
 
-## Core capabilities under development
+## Core capabilities
 
-| Area | Planned experience |
+| Area | Workspace behavior |
 | --- | --- |
 | **Discover and collect** | Find academic papers, follow source links, upload multiple research PDFs, and select saved full-text papers in an interactive workspace. |
 | **Extract and summarize** | Produce AI-assisted paper summaries and extract methods, datasets, findings, and limitations. |
@@ -45,7 +45,7 @@ Each gap is a **hypothesis scoped to the selected literature**. Establishing glo
 
 ## System architecture
 
-The target architecture routes discovery, paper management, and analysis through a shared API. The engine receives selected full-text records and returns summaries, gap hypotheses, citations, and warnings.
+The app routes discovery, paper management, and analysis through a shared API. The engine receives selected full-text records and returns summaries, gap hypotheses, citations, and warnings.
 
 ```mermaid
 flowchart TB
@@ -79,9 +79,9 @@ flowchart TB
 | **Backend** | Python 3.11, FastAPI, SQLAlchemy, Pydantic, PyMuPDF |
 | **Database** | SQLite |
 | **AI and retrieval** | Natural language processing (NLP), Sentence Transformers, NumPy, semantic embeddings, BM25, hybrid retrieval, RAG, configurable large language models |
-| **Primary academic sources** | OpenAlex and arXiv, planned for the initial integration |
+| **Primary academic sources** | OpenAlex discovery with an arXiv fallback |
 | **Optional academic sources** | Semantic Scholar and Crossref, candidates for future integration |
-| **Development and testing** | Git, GitHub, Python `unittest`, Vitest, and planned Pytest coverage for backend services |
+| **Development and testing** | Git, GitHub, Python `unittest`, Vitest, and Pytest coverage for backend services |
 
 ## Research workflow
 
@@ -105,27 +105,27 @@ flowchart TB
 
 ## Repository structure
 
-The tree shows the target layout. The annotations record what’s currently present in the remote branches.
+The integrated application and research assets are organized as follows.
 
 ```text
 RESEARCHMIND/
-├── frontend/                 # On feature/frontend
+├── frontend/                 # React research workspace
 ├── backend/
-│   ├── app/                  # Planned FastAPI application
-│   ├── ai_engine/            # On develop
-│   ├── research_sources/     # Planned academic source adapters
-│   └── tests/                # AI engine tests on develop
-├── contracts/                # Shared API schemas and fixtures on develop
-├── research/                 # Planned research and evaluation materials
+│   ├── app/                  # FastAPI application
+│   ├── ai_engine/            # Analysis engine and retrieval
+│   ├── research_sources/     # Academic source adapters
+│   └── tests/                # Backend tests
+├── contracts/                # Shared API schemas and fixtures
+├── research/                 # Research and evaluation materials
 │   ├── dataset/
 │   ├── ground_truth/
 │   ├── evaluation/
 │   └── documentation/
-├── docs/                     # AI engine guide on develop
-└── README.md                 # This overview on main
+├── docs/                     # AI engine guide
+└── README.md                 # Project overview
 ```
 
-See the [AI engine guide](https://github.com/Harshavardhan3011/RESEARCHMIND/blob/develop/docs/ai-engine.md), [shared API contract](https://github.com/Harshavardhan3011/RESEARCHMIND/blob/develop/contracts/README.md), and [frontend guide](https://github.com/Harshavardhan3011/RESEARCHMIND/blob/feature/frontend/frontend/README.md) for the current development interfaces.
+See the [AI engine guide](docs/ai-engine.md), [shared API contract](contracts/README.md), and [frontend guide](frontend/README.md).
 
 ## Team
 
@@ -146,34 +146,26 @@ See the [AI engine guide](https://github.com/Harshavardhan3011/RESEARCHMIND/blob
 | [`feature/frontend`](https://github.com/Harshavardhan3011/RESEARCHMIND/tree/feature/frontend) | Frontend development |
 | [`feature/research-data`](https://github.com/Harshavardhan3011/RESEARCHMIND/tree/feature/research-data) | Research-source integration and evaluation |
 
-## Evaluation plan
+## Evaluation
 
-Evaluation will use an annotated paper set and a separate test set. The team will record the source evidence, judged cases, and runtime conditions used for each measure.
+See the [research and QA report](research/documentation/research-report.md) for measured retrieval results and the [demo slides](research/documentation/researchmind-demo.pptx) for the walkthrough. The remaining live-provider evaluation uses the measures below.
 
 | Metric | Planned measurement |
 | --- | --- |
 | **Extraction precision and recall** | Compare extracted methods, datasets, findings, and limitations with manually annotated references. |
 | **Citation accuracy** | Check paper IDs, PDF pages, quote text, and whether the passage supports the claim. |
 | **Research-gap relevance** | Have reviewers assess topic fit, evidence support, and usefulness as a research direction. |
-| **Retrieval precision** | Measure the proportion of relevant passages among the top retrieved passages for each annotated query. |
+| **Retrieval precision** | Track page and exact-quote hit rates in the top retrieved passages for annotated questions. |
 | **Unsupported claim rate** | Count claims lacking adequate evidence as a share of the reviewed claims. |
 | **Metadata accuracy** | Check titles, authors, years, and source identifiers against reference records. |
 | **Response time** | Measure elapsed time for search and analysis on representative requests and document the test conditions. |
 
-## Roadmap
+## Release status
 
-- [x] Project planning and architecture.
-- [x] Shared API contracts and fixtures on `develop`.
-- [x] Core AI engine implementation and fixture tests on `develop`.
-- [ ] Backend development.
-- [ ] Frontend development and live API validation. The main screens and fixture workflow are on `feature/frontend`.
-- [ ] Academic research-source integration.
-- [ ] Research dataset preparation.
-- [ ] AI evaluation on annotated papers, including live-provider validation.
-- [ ] System integration.
-- [ ] End-to-end testing against the live backend.
-- [ ] Final documentation.
-- [ ] Deployment.
+- Integrated the AI engine, backend, frontend, and annotated research corpus.
+- Verified the browser workspace against the real local API using mocked LLM responses.
+- Verified live OpenAlex discovery and the arXiv fallback. arXiv timed out on earlier attempts and returned ten usable records on the successful retry.
+- The fixture demo covers the interface. Live LLM answer and gap quality require a configured provider and a separate evaluation.
 
 ## Future scope
 
@@ -181,6 +173,20 @@ Evaluation will use an annotated paper set and a separate test set. The team wil
 - Improve discovery and reporting with advanced paper ranking, expanded academic database integration, and citation exports.
 - Support personalized workspaces and collaborative research environments.
 
-## Development status
+## Run the integrated app locally
 
-**RESEARCHMIND is in active development.** After project completion, this overview will expand to include application screenshots, a live deployment URL, complete installation instructions, API documentation, measured evaluation results, a demonstration video, and the final project report.
+1. Follow the [backend setup](backend/README.md#4-local-setup) and start the API from `backend/` on port 8000. Add a server-side LLM key and model in the ignored `.env` file to enable live analysis.
+2. Follow the [frontend setup](frontend/README.md#local-development) and open `http://localhost:5173`. The default frontend connects to the running API.
+3. Search OpenAlex and arXiv, upload full-text PDFs, select the saved papers, and start analysis. Search results contain discovery metadata. Upload PDFs to make their full text eligible for analysis.
+
+## Hosted demo
+
+The Docker image serves the React workspace and FastAPI on the same origin. The public
+demo uses the existing labeled sample studies and comparison fixtures. Its API serves
+health and academic metadata search, with upload and analysis writes disabled.
+
+Build that variant with `--build-arg VITE_API_MODE=mock --build-arg RESEARCHMIND_PUBLIC_DEMO=1`.
+The default Docker build supports the normal upload and analysis workflow. Run it in a
+trusted workspace with the server-side LLM settings from the backend guide and set
+`DATABASE_URL` to persistent storage if the paper library needs to survive restarts.
+The current workspace has a shared library and does not provide account isolation.

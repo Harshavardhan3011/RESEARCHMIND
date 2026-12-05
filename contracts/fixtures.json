@@ -1,0 +1,76 @@
+{
+  "health": {"status": "ok"},
+  "search": {
+    "papers": [{
+      "paper_id": "P003",
+      "title": "Synthetic search result",
+      "authors": [],
+      "year": null,
+      "abstract": null,
+      "source_url": null,
+      "content_status": "metadata_only"
+    }]
+  },
+  "paper_records": [
+    {
+      "paper_id": "P001",
+      "title": "Synthetic crop classification experiment",
+      "authors": [],
+      "year": null,
+      "abstract": null,
+      "source_url": null,
+      "content_status": "full_text",
+      "pages": [
+        {"page_number": 1, "text": "A convolutional network classified leaf symptoms in controlled greenhouse images."},
+        {"page_number": 2, "text": "The study did not evaluate images\nfrom outdoor farms."}
+      ]
+    },
+    {
+      "paper_id": "P002",
+      "title": "Synthetic crop field experiment",
+      "authors": [],
+      "year": null,
+      "abstract": null,
+      "source_url": null,
+      "content_status": "full_text",
+      "pages": [
+        {"page_number": 1, "text": "We used a random forest to classify crop leaf symptoms."},
+        {"page_number": 2, "text": "All field images came from one farm during one growing season."}
+      ]
+    }
+  ],
+  "analysis_request": {"paper_ids": ["P001", "P002"], "topic": "crop disease"},
+  "analysis": {
+    "paper_ids": ["P001", "P002"],
+    "summaries": [
+      {
+        "paper_id": "P001",
+        "summary": "A greenhouse image experiment classified leaf symptoms.",
+        "methodology": ["Convolutional network"],
+        "datasets": ["Controlled greenhouse images"],
+        "findings": [],
+        "limitations": ["No outdoor farm images evaluated"]
+      },
+      {
+        "paper_id": "P002",
+        "summary": "A field image experiment classified crop leaf symptoms.",
+        "methodology": ["Random forest"],
+        "datasets": ["Field images from one farm"],
+        "findings": [],
+        "limitations": ["Field images cover one growing season"]
+      }
+    ],
+    "gaps": [
+      {
+        "type": "dataset",
+        "description": "How these approaches generalize across farms and seasons is an open question within the selected papers.",
+        "recommendation": "Compare the methods on held-out farms and seasons.",
+        "evidence": [
+          {"paper_id": "P001", "page": 2, "quote": "The study did not evaluate images from outdoor farms."},
+          {"paper_id": "P002", "page": 2, "quote": "All field images came from one farm during one growing season."}
+        ]
+      }
+    ],
+    "warnings": []
+  }
+}

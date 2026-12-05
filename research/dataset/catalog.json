@@ -1,0 +1,175 @@
+[
+  {
+    "paper_id": "RM01",
+    "arxiv_id": "1604.03169v1",
+    "title": "Inference of Plant Diseases from Leaf Images through Deep Learning",
+    "authors": [
+      "Mohanty, Sharada Prasanna",
+      "Hughes, David",
+      "Salathe, Marcel"
+    ],
+    "year": 2016,
+    "source_url": "https://arxiv.org/abs/1604.03169v1",
+    "pdf_url": "https://arxiv.org/pdf/1604.03169v1",
+    "access": "public full-text preprint",
+    "pages": 6,
+    "sha256": "de0b4c5d0d793f03c69e2574a5912b05a162156e3c0d12b363e59c1222985892"
+  },
+  {
+    "paper_id": "RM02",
+    "arxiv_id": "1911.10317v1",
+    "title": "PlantDoc: A Dataset for Visual Plant Disease Detection",
+    "authors": [
+      "Singh, Davinder",
+      "Jain, Naman",
+      "Jain, Pranjali",
+      "Kayal, Pratik",
+      "Kumawat, Sudhakar",
+      "Batra, Nipun"
+    ],
+    "year": 2019,
+    "source_url": "https://arxiv.org/abs/1911.10317v1",
+    "pdf_url": "https://arxiv.org/pdf/1911.10317v1",
+    "access": "public full-text preprint",
+    "pages": 5,
+    "sha256": "c6728b7721076769355d4449b7e3c83208979a984399a6287eee473cc76fcf01"
+  },
+  {
+    "paper_id": "RM03",
+    "arxiv_id": "2004.11958v1",
+    "title": "The Plant Pathology 2020 challenge dataset to classify foliar disease of apples",
+    "authors": [
+      "Thapa, Ranjita",
+      "Snavely, Noah",
+      "Belongie, Serge",
+      "Khan, Awais"
+    ],
+    "year": 2020,
+    "source_url": "https://arxiv.org/abs/2004.11958v1",
+    "pdf_url": "https://arxiv.org/pdf/2004.11958v1",
+    "access": "public full-text preprint",
+    "pages": 11,
+    "sha256": "808819c2efdcc4d700a96679bdc97d77ef614978731b4f2bdb222227b5127f49"
+  },
+  {
+    "paper_id": "RM04",
+    "arxiv_id": "2409.04038v1",
+    "title": "PlantSeg: A Large-Scale In-the-wild Dataset for Plant Disease Segmentation",
+    "authors": [
+      "Wei, Tianqi",
+      "Chen, Zhi",
+      "Yu, Xin",
+      "Chapman, Scott",
+      "Melloy, Paul",
+      "Huang, Zi"
+    ],
+    "year": 2024,
+    "source_url": "https://arxiv.org/abs/2409.04038v1",
+    "pdf_url": "https://arxiv.org/pdf/2409.04038v1",
+    "access": "public full-text preprint",
+    "pages": 11,
+    "sha256": "27d5d67a62405a38e054b232e830905c48b2513f41f24ea3071f4d54c041bdfa"
+  },
+  {
+    "paper_id": "RM05",
+    "arxiv_id": "2408.03120v1",
+    "title": "Benchmarking In-the-wild Multimodal Disease Recognition and A Versatile Baseline",
+    "authors": [
+      "Wei, Tianqi",
+      "Chen, Zhi",
+      "Huang, Zi",
+      "Yu, Xin"
+    ],
+    "year": 2024,
+    "source_url": "https://arxiv.org/abs/2408.03120v1",
+    "pdf_url": "https://arxiv.org/pdf/2408.03120v1",
+    "access": "public full-text preprint",
+    "pages": 9,
+    "sha256": "f58d8c7f2dc58079319ab3da53b11e4bac7a0f4b26564cdf6c481103c31733a8"
+  },
+  {
+    "paper_id": "RM06",
+    "arxiv_id": "2408.14723v1",
+    "title": "Snap and Diagnose: An Advanced Multimodal Retrieval System for Identifying Plant Diseases in the Wild",
+    "authors": [
+      "Wei, Tianqi",
+      "Chen, Zhi",
+      "Yu, Xin"
+    ],
+    "year": 2024,
+    "source_url": "https://arxiv.org/abs/2408.14723v1",
+    "pdf_url": "https://arxiv.org/pdf/2408.14723v1",
+    "access": "public full-text preprint",
+    "pages": 3,
+    "sha256": "4b4c34376e18321ea1cbf839b09aad92008277f042cd414a2a9032aaec2c016e"
+  },
+  {
+    "paper_id": "RM07",
+    "arxiv_id": "2506.18173v1",
+    "title": "DExNet: Combining Observations of Domain Adapted Critics for Leaf Disease Classification with Limited Data",
+    "authors": [
+      "Ahmed, Sabbir",
+      "Hasan, Md. Bakhtiar",
+      "Ahmed, Tasnim",
+      "Kabir, Md. Hasanul"
+    ],
+    "year": 2025,
+    "source_url": "https://arxiv.org/abs/2506.18173v1",
+    "pdf_url": "https://arxiv.org/pdf/2506.18173v1",
+    "access": "public full-text preprint",
+    "pages": 15,
+    "sha256": "5932ea5d8840d51ebc4dedcd92155b25c18c96a8497a4622ff0f67b263049b58"
+  },
+  {
+    "paper_id": "RM08",
+    "arxiv_id": "2505.07019v1",
+    "title": "A Vision-Language Foundation Model for Leaf Disease Identification",
+    "authors": [
+      "Quoc, Khang Nguyen",
+      "Thu, Lan Le Thi",
+      "Quach, Luyl-Da"
+    ],
+    "year": 2025,
+    "source_url": "https://arxiv.org/abs/2505.07019v1",
+    "pdf_url": "https://arxiv.org/pdf/2505.07019v1",
+    "access": "public full-text preprint",
+    "pages": 23,
+    "sha256": "e5e15c3fd7d4e7b85a455dd1dcac0f0a18e75a5709ba29b77a68d348790ce76d"
+  },
+  {
+    "paper_id": "RM09",
+    "arxiv_id": "2610.04456v1",
+    "title": "Multi-Crop Leaf Disease Recognition: A Unified Benchmark and Cross-Region Study",
+    "authors": [
+      "Nalwanga, Rosemary",
+      "Bunda, Sebastian",
+      "Owomugisha, Godliver",
+      "Spreeuwers, Luuk",
+      "Martinez, Estefania Talavera"
+    ],
+    "year": 2026,
+    "source_url": "https://arxiv.org/abs/2610.04456v1",
+    "pdf_url": "https://arxiv.org/pdf/2610.04456v1",
+    "access": "public full-text preprint",
+    "pages": 6,
+    "sha256": "7a6f1208e3ae3d6631dc9e912a90d87713d7cf45db3dcdd1ffa97c7ca396eca6"
+  },
+  {
+    "paper_id": "RM10",
+    "arxiv_id": "1710.08299v1",
+    "title": "An In-field Automatic Wheat Disease Diagnosis System",
+    "authors": [
+      "Lu, Jiang",
+      "Hu, Jie",
+      "Zhao, Guannan",
+      "Mei, Fenghua",
+      "Zhang, Changshui"
+    ],
+    "year": 2017,
+    "source_url": "https://arxiv.org/abs/1710.08299v1",
+    "pdf_url": "https://arxiv.org/pdf/1710.08299v1",
+    "access": "public full-text preprint",
+    "pages": 15,
+    "sha256": "88fa33dea8555745f5d5643f594e4df9d8f5822bedaa70aa06f67ca968aa5bd7"
+  }
+]
