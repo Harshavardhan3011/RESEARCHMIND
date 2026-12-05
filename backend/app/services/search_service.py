@@ -1,6 +1,6 @@
 """Academic paper search via the shared research-source adapter.
 
-The adapter (``research_sources.search_papers(query, limit)``) uses OpenAlex.
+The adapter (``research_sources.search_papers(query, limit)``) uses OpenAlex and arXiv.
 Provider failures return HTTP 503. Returned records are normalized to
 ``PaperMetadata`` with ``metadata_only`` content status.
 """

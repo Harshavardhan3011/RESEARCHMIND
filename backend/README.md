@@ -190,10 +190,14 @@ are never written to disk; uploads are processed in memory.
 ## 8. Academic search integration
 
 `GET /api/papers/search` calls the research-data adapter
-`research_sources.search_papers(query, limit)` through [OpenAlex](https://help.openalex.org/api/authentication/).
-Results use the shared `PaperMetadata` shape with `metadata_only` content status.
-Set the optional server-side `OPENALEX_API_KEY` for a higher request allowance.
-Timeouts, rate limits, and malformed upstream responses return HTTP 503.
+`research_sources.search_papers(query, limit)` through [OpenAlex](https://help.openalex.org/api/authentication/)
+and [arXiv](https://info.arxiv.org/help/api/user-manual.html). Set
+`RESEARCHMIND_SEARCH_SOURCE` to `openalex` or `arxiv` to select one source.
+The default `auto` uses OpenAlex first and fills remaining slots from arXiv.
+Results are deduplicated by DOI or normalized title and marked `metadata_only`.
+An optional server-side `OPENALEX_API_KEY` increases the OpenAlex request allowance.
+When every selected source fails, the API returns HTTP 503.
+For arXiv queries use one server worker unless all workers share a rate limiter.
 
 ---
 

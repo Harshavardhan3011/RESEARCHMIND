@@ -200,6 +200,7 @@ def test_search_unavailable(env, monkeypatch):
     def rate_limited(url, **kwargs):
         return httpx.Response(429, request=httpx.Request("GET", url), json={"error": "rate limit"})
 
+    monkeypatch.setenv("RESEARCHMIND_SEARCH_SOURCE", "openalex")
     monkeypatch.setattr("research_sources.openalex.httpx.get", rate_limited)
     response = env.client.get("/api/papers/search?q=crop")
     assert response.status_code == 503
@@ -221,6 +222,7 @@ def test_search_maps_openalex_metadata(env, monkeypatch):
         }]
         return httpx.Response(200, request=httpx.Request("GET", url), json={"results": works})
 
+    monkeypatch.setenv("RESEARCHMIND_SEARCH_SOURCE", "openalex")
     monkeypatch.setenv("OPENALEX_API_KEY", "unit-test-key")
     monkeypatch.setattr("research_sources.openalex.httpx.get", openalex_response)
     response = env.client.get("/api/papers/search?q=crop&limit=2")

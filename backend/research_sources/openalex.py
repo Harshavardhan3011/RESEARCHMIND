@@ -57,6 +57,7 @@ def _paper(work):
         "authors": authors,
         "year": work.get("publication_year"),
         "abstract": _abstract(work.get("abstract_inverted_index")),
+        "doi": work.get("doi"),
         "source_url": _public_url(landing_page, work.get("doi"), work_url),
         "content_status": "metadata_only",
     }

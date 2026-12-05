@@ -1,0 +1,301 @@
+{
+  "corpus_papers": 10,
+  "metrics": {
+    "development": {
+      "cases": 12,
+      "exact_citations_verified": 12,
+      "page_hit_at_1": 2,
+      "page_hit_at_3": 3,
+      "quote_hit_at_3": 3
+    },
+    "holdout": {
+      "cases": 8,
+      "exact_citations_verified": 8,
+      "page_hit_at_1": 4,
+      "page_hit_at_3": 5,
+      "quote_hit_at_3": 3
+    }
+  },
+  "cases": [
+    {
+      "id": "RM01-method",
+      "split": "development",
+      "paper_id": "RM01",
+      "expected_page": 3,
+      "returned_pages": [
+        3,
+        3,
+        2
+      ],
+      "page_hit_at_1": true,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": true
+    },
+    {
+      "id": "RM01-data",
+      "split": "development",
+      "paper_id": "RM01",
+      "expected_page": 1,
+      "returned_pages": [
+        3,
+        2,
+        2
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM01-finding",
+      "split": "development",
+      "paper_id": "RM01",
+      "expected_page": 1,
+      "returned_pages": [
+        2,
+        3,
+        2
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM01-scope",
+      "split": "development",
+      "paper_id": "RM01",
+      "expected_page": 1,
+      "returned_pages": [
+        3,
+        5,
+        2
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM02-method",
+      "split": "development",
+      "paper_id": "RM02",
+      "expected_page": 4,
+      "returned_pages": [
+        3,
+        3,
+        3
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM02-data",
+      "split": "development",
+      "paper_id": "RM02",
+      "expected_page": 1,
+      "returned_pages": [
+        3,
+        3,
+        3
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM02-finding",
+      "split": "development",
+      "paper_id": "RM02",
+      "expected_page": 4,
+      "returned_pages": [
+        3,
+        3,
+        3
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM02-scope",
+      "split": "development",
+      "paper_id": "RM02",
+      "expected_page": 4,
+      "returned_pages": [
+        3,
+        3,
+        2
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM04-method",
+      "split": "development",
+      "paper_id": "RM04",
+      "expected_page": 7,
+      "returned_pages": [
+        8,
+        9,
+        11
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM04-data",
+      "split": "development",
+      "paper_id": "RM04",
+      "expected_page": 3,
+      "returned_pages": [
+        5,
+        9,
+        11
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM04-finding",
+      "split": "development",
+      "paper_id": "RM04",
+      "expected_page": 9,
+      "returned_pages": [
+        8,
+        9,
+        11
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": true
+    },
+    {
+      "id": "RM04-scope",
+      "split": "development",
+      "paper_id": "RM04",
+      "expected_page": 9,
+      "returned_pages": [
+        9,
+        11,
+        2
+      ],
+      "page_hit_at_1": true,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": true
+    },
+    {
+      "id": "RM03-method",
+      "split": "holdout",
+      "paper_id": "RM03",
+      "expected_page": 6,
+      "returned_pages": [
+        7,
+        5,
+        2
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM03-data",
+      "split": "holdout",
+      "paper_id": "RM03",
+      "expected_page": 6,
+      "returned_pages": [
+        6,
+        5,
+        2
+      ],
+      "page_hit_at_1": true,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": true
+    },
+    {
+      "id": "RM03-finding",
+      "split": "holdout",
+      "paper_id": "RM03",
+      "expected_page": 1,
+      "returned_pages": [
+        6,
+        5,
+        2
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM03-scope",
+      "split": "holdout",
+      "paper_id": "RM03",
+      "expected_page": 5,
+      "returned_pages": [
+        9,
+        5,
+        2
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": true
+    },
+    {
+      "id": "RM09-method",
+      "split": "holdout",
+      "paper_id": "RM09",
+      "expected_page": 4,
+      "returned_pages": [
+        4,
+        3,
+        4
+      ],
+      "page_hit_at_1": true,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": true
+    },
+    {
+      "id": "RM09-data",
+      "split": "holdout",
+      "paper_id": "RM09",
+      "expected_page": 1,
+      "returned_pages": [
+        2,
+        3,
+        4
+      ],
+      "page_hit_at_1": false,
+      "page_hit_at_3": false,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM09-finding",
+      "split": "holdout",
+      "paper_id": "RM09",
+      "expected_page": 5,
+      "returned_pages": [
+        5,
+        3,
+        4
+      ],
+      "page_hit_at_1": true,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": false
+    },
+    {
+      "id": "RM09-scope",
+      "split": "holdout",
+      "paper_id": "RM09",
+      "expected_page": 5,
+      "returned_pages": [
+        5,
+        3,
+        4
+      ],
+      "page_hit_at_1": true,
+      "page_hit_at_3": true,
+      "quote_hit_at_3": false
+    }
+  ]
+}
