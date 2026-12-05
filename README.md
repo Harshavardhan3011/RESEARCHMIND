@@ -186,7 +186,13 @@ demo uses the existing labeled sample studies and comparison fixtures. Its API s
 health and academic metadata search, with upload and analysis writes disabled.
 
 Build that variant with `--build-arg VITE_API_MODE=mock --build-arg RESEARCHMIND_PUBLIC_DEMO=1`.
-The default Docker build supports the normal upload and analysis workflow. Run it in a
-trusted workspace with the server-side LLM settings from the backend guide and set
-`DATABASE_URL` to persistent storage if the paper library needs to survive restarts.
-The current workspace has a shared library and does not provide account isolation.
+The default Docker build supports the normal upload and analysis workflow. On Render,
+set `RESEARCHMIND_SITE_PASSWORD` in the service's Environment settings to a unique
+password of at least 16 characters. Open the HTTPS URL and sign in with username
+`researchmind`. Until a password is configured, the hosted workspace and all of its
+data routes are closed, while `/api/health` stays available for service checks.
+The public fixture demo continues to work without a password.
+
+Keep the API key in the service's server-side environment and set `DATABASE_URL` to
+persistent storage if the paper library needs to survive restarts. The protected
+submission workspace uses one password and one shared library for its reviewers.
