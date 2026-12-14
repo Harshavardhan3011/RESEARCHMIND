@@ -8,7 +8,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import make_pdf  # noqa: F401  (kept for parity / future use)
+from conftest import make_pdf
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
 SCHEMAS = json.loads((CONTRACTS / "schemas.json").read_text(encoding="utf-8"))
@@ -202,11 +202,11 @@ def test_invalid_paper_input_maps_to_422(env, monkeypatch):
     "exc_name",
     ["ModelUnavailable", "ProviderResponseError"],
 )
-def test_provider_failures_map_to_503(env, monkeypatch, exc_name):
+def test_provider_failure_returns_grounded_excerpts(env, monkeypatch, exc_name):
     import ai_engine
 
     session = env.Session()
-    add_paper(session, "P001", [(1, "Full text available.")])
+    add_paper(session, "P001", [(4, "Our results showed the crop model worked.")])
     session.close()
 
     exc_cls = getattr(ai_engine, exc_name)
@@ -218,8 +218,34 @@ def test_provider_failures_map_to_503(env, monkeypatch, exc_name):
     response = env.client.post(
         "/api/analysis/run", json={"paper_ids": ["P001"], "topic": "crop"}
     )
-    assert response.status_code == 503
+    assert response.status_code == 200
     body = response.json()
-    assert "detail" in body
-    # No fabricated analysis returned.
-    assert "summaries" not in body
+    validate(body, "Analysis")
+    assert body["mode"] == "offline"
+    assert body["gaps"] == []
+    assert body["warnings"] == ["AI synthesis unavailable. provider down"]
+    assert body["evidence_excerpts"] == [{"paper_id": "P001", "page": 4, "quote": "Our results showed the crop model worked."}]
+
+
+def test_explicit_offline_upload_analysis_never_calls_ai(env, monkeypatch):
+    def unexpected_call(*args):
+        pytest.fail("Offline analysis must not use the AI provider")
+
+    monkeypatch.setattr("app.services.analysis_service.analyze", unexpected_call)
+    pdf1 = make_pdf(["Our results showed a rise in academic burnout."])
+    pdf2 = make_pdf(["One limitation was the small sample in this burnout study."])
+    upload = env.client.post("/api/papers/upload", files=[
+        ("files", ("a.pdf", pdf1, "application/pdf")),
+        ("files", ("b.pdf", pdf2, "application/pdf")),
+    ])
+    assert upload.status_code == 200
+    ids = [paper["paper_id"] for paper in upload.json()["papers"]]
+    response = env.client.post("/api/analysis/run", json={"paper_ids": ids, "topic": "burnout", "mode": "offline"})
+    assert response.status_code == 200
+    body = response.json()
+    validate(body, "Analysis")
+    assert body["mode"] == "offline"
+    assert body["paper_ids"] == ids
+    assert body["gaps"] == []
+    assert {item["paper_id"] for item in body["evidence_excerpts"]} == set(ids)
+    assert {item["page"] for item in body["evidence_excerpts"]} == {1}

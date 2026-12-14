@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from backend.ai_engine import InvalidPaperInput, ModelUnavailable, ProviderResponseError, analyze
 from backend.ai_engine.provider import ChatProvider
@@ -217,6 +218,30 @@ class AnalysisTests(unittest.TestCase):
 
 
 class ProviderTests(unittest.TestCase):
+    @patch.dict(os.environ, {
+        "RESEARCHMIND_LLM_API_KEY": "test-key",
+        "RESEARCHMIND_LLM_MODEL": "test-model",
+    }, clear=True)
+    @patch("backend.ai_engine.provider.build_opener")
+    def test_distinguishes_quota_from_temporary_rate_limits(self, build_opener):
+        provider = ChatProvider()
+        cases = (
+            (b'{"error":{"code":"credit_balance_exhausted","type":"insufficient_quota"}}', "no API credits"),
+            (b'{"error":{"code":"project_spend_limit_exceeded"}}', "project reached"),
+            (b'{"error":{"type":"insufficient_quota"}}', "insufficient API quota"),
+            (b'{"error":{"code":"rate_limit_exceeded"}}', "temporarily rate-limited"),
+            (b'{"error":{"code":null,"message":"private upstream details"}}', "HTTP 429"),
+            (b'not JSON', "HTTP 429"),
+        )
+        for body, message in cases:
+            with self.subTest(message=message):
+                stream = BytesIO(body)
+                build_opener.return_value.open.side_effect = HTTPError(provider.endpoint, 429, "Too Many Requests", {}, stream)
+                with self.assertRaisesRegex(ModelUnavailable, message) as ctx:
+                    provider.generate("Return JSON.", {})
+                self.assertNotIn("private upstream details", str(ctx.exception))
+                self.assertTrue(stream.closed)
+
     @patch.dict(os.environ, {
         "RESEARCHMIND_LLM_API_KEY": "test-key",
         "RESEARCHMIND_LLM_MODEL": "test-model",

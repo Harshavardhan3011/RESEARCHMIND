@@ -12,6 +12,7 @@ class AnalysisRequest(BaseModel):
 
     paper_ids: list[str] = Field(min_length=1)
     topic: str
+    mode: Literal["auto", "offline"] = "auto"
 
     @field_validator("paper_ids")
     @classmethod
@@ -73,3 +74,5 @@ class Analysis(BaseModel):
     summaries: list[Summary]
     gaps: list[Gap]
     warnings: list[str]
+    mode: Literal["offline"] | None = None
+    evidence_excerpts: list[Evidence] = Field(default_factory=list)

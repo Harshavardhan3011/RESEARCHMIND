@@ -252,7 +252,7 @@ progress { width: 100px; accent-color: var(--primary); }
 details > summary { font-weight: 625; font-size: 13px; }
 details > p { margin-top: 5px; color: var(--muted); }
 .detail-body { margin-top: 16px; gap: 9px; }
-.form-actions { display: flex; justify-content: flex-start; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
 .analysis-pending { display: flex; align-items: center; gap: 8px; color: var(--accent-text); }
 .spinner { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

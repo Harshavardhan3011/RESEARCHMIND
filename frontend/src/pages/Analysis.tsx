@@ -29,9 +29,11 @@ export function AnalysisPage() {
     onSuccess: (result, request) => setReport(request.topic, result),
   })
   const canRun = query.isSuccess && Boolean(topic.trim()) && selected.length > 0 && !pending
-  function submitAnalysis() {
+  function submitAnalysis(mode?: AnalysisRequest['mode']) {
     if (!canRun) return
-    const request: AnalysisRequest = { topic: topic.trim(), paper_ids: selected.map((paper) => paper.paper_id) }
+    const request: AnalysisRequest = {
+      topic: topic.trim(), paper_ids: selected.map((paper) => paper.paper_id), ...(mode && { mode }),
+    }
     clearReport()
     mutation.mutate(request, { onSuccess: () => navigate('/insights') })
   }
@@ -50,9 +52,13 @@ export function AnalysisPage() {
           : <Empty title="Select at least one full-text paper">Choose saved papers in your library.</Empty>)}
       </div>
       {selected.length === 1 && <Notice>One paper gives you a summary. Select at least two papers to compare them and look for what still needs testing.</Notice>}
-      {mutation.isError && <Notice error retry={canRun ? submitAnalysis : undefined}>{errorMessage(mutation.error)}</Notice>}
+      {mutation.isError && <Notice error retry={canRun ? () => submitAnalysis(mutation.variables?.mode) : undefined}>{errorMessage(mutation.error)}</Notice>}
       {pending && <div className="analysis-pending" role="status"><LoaderCircle className="spinner" size={20} /> Analyzing your papers and checking evidence…</div>}
-      <div className="form-actions"><Button type="submit" disabled={!canRun}><FlaskConical size={17} /> {pending ? 'Analyzing…' : mockMode ? 'Run sample analysis' : 'Analyze selected PDFs'}</Button></div>
+      <div className="form-actions">
+        <Button type="submit" disabled={!canRun}><FlaskConical size={17} /> {pending ? 'Analyzing…' : mockMode ? 'Run sample analysis' : 'Analyze selected PDFs'}</Button>
+        {!mockMode && <Button type="button" variant="outline" disabled={!canRun} onClick={() => submitAnalysis('offline')}>Analyze without OpenAI</Button>}
+      </div>
+      {!mockMode && <p className="muted-small">Without OpenAI, the report shows quotes and page numbers from your PDFs.</p>}
     </form>
   </div>
 }

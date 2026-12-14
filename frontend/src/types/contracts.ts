@@ -35,11 +35,14 @@ export interface Analysis {
   summaries: Summary[]
   gaps: Gap[]
   warnings: string[]
+  mode?: 'offline'
+  evidence_excerpts?: Evidence[]
 }
 
 export interface AnalysisRequest {
   paper_ids: string[]
   topic: string
+  mode?: 'auto' | 'offline'
 }
 
 export interface PapersResponse { papers: Paper[] }

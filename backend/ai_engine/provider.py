@@ -8,6 +8,33 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .errors import ModelUnavailable, ProviderResponseError
 
+_QUOTA_MESSAGES = {
+    "credit_balance_exhausted": "The AI provider has no API credits left. Check its API billing balance.",
+    "organization_usage_limit_exceeded": "The AI provider organization reached its API usage limit.",
+    "organization_spend_limit_exceeded": "The AI provider organization reached its API spending limit.",
+    "project_spend_limit_exceeded": "The AI provider project reached its API spending limit.",
+    "api_key_spend_limit_exceeded": "The configured API key reached its spending limit.",
+    "insufficient_quota": "The AI provider reported insufficient API quota. Check the API credit balance and spending limits.",
+}
+
+
+def _rate_limit_message(response):
+    try:
+        payload = json.loads(response.read(8192))
+        error = payload.get("error") if isinstance(payload, dict) else None
+    except (OSError, ValueError):
+        error = None
+    if isinstance(error, dict):
+        code = error.get("code")
+        kind = error.get("type")
+        if isinstance(code, str) and code in _QUOTA_MESSAGES:
+            return _QUOTA_MESSAGES[code]
+        if kind == "insufficient_quota":
+            return _QUOTA_MESSAGES["insufficient_quota"]
+        if code == "rate_limit_exceeded" or kind == "rate_limit_exceeded":
+            return "The AI provider is temporarily rate-limited. Wait briefly and retry once."
+    return "The AI provider rejected the request with HTTP 429. Check the provider's API balance and limits before retrying."
+
 
 class _RejectRedirects(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -58,7 +85,9 @@ class ChatProvider:
             with self._opener.open(request, timeout=45) as response:
                 payload = json.load(response)
         except HTTPError as exc:
-            raise ModelUnavailable(f"The LLM provider returned HTTP {exc.code}.") from None
+            with exc:
+                message = _rate_limit_message(exc) if exc.code == 429 else f"The LLM provider returned HTTP {exc.code}."
+            raise ModelUnavailable(message) from None
         except (URLError, OSError) as exc:
             raise ModelUnavailable("The LLM provider could not be reached or timed out.") from exc
         except ValueError as exc:

@@ -1,8 +1,7 @@
 """AI research analysis orchestration over the existing AI engine.
 
 Reconstructs normalized ``PaperRecord`` dictionaries from SQLite and delegates to
-``ai_engine.analyze``. Engine exceptions are propagated so the route can map them
-to the correct HTTP status. No analysis is fabricated on provider failure.
+``ai_engine.analyze`` or to local source-excerpt retrieval.
 """
 
 from __future__ import annotations
@@ -14,6 +13,7 @@ from ai_engine import (  # type: ignore
     ModelUnavailable,
     ProviderResponseError,
     analyze,
+    analyze_excerpts,
 )
 
 from ..models import Paper
@@ -52,7 +52,7 @@ def _build_record(paper: Paper) -> dict:
     }
 
 
-def run_analysis(db: Session, paper_ids: list[str], topic: str) -> dict:
+def run_analysis(db: Session, paper_ids: list[str], topic: str, *, offline_only: bool = False) -> dict:
     """Validate the request against stored papers and run the AI engine.
 
     Raises:
@@ -84,4 +84,11 @@ def run_analysis(db: Session, paper_ids: list[str], topic: str) -> dict:
             )
         records.append(_build_record(paper))
 
-    return analyze(records, topic)
+    if offline_only:
+        return analyze_excerpts(records, topic)
+    try:
+        return analyze(records, topic)
+    except (ModelUnavailable, ProviderResponseError) as exc:
+        report = analyze_excerpts(records, topic)
+        report["warnings"].insert(0, f"AI synthesis unavailable. {exc}")
+        return report

@@ -1,9 +1,9 @@
 """Evidence-grounded research paper analysis."""
 
-from .analysis import analyze
+from .analysis import analyze, analyze_excerpts
 from .errors import AnalysisError, InvalidPaperInput, ModelUnavailable, ProviderResponseError
 
 __all__ = [
-    "analyze", "AnalysisError", "InvalidPaperInput", "ModelUnavailable",
+    "analyze", "analyze_excerpts", "AnalysisError", "InvalidPaperInput", "ModelUnavailable",
     "ProviderResponseError",
 ]

@@ -18,13 +18,13 @@ from ..services import analysis_service
 router = APIRouter(tags=["analysis"])
 
 
-@router.post("/analysis/run", response_model=Analysis)
+@router.post("/analysis/run", response_model=Analysis, response_model_exclude_unset=True)
 def run(
     payload: AnalysisRequest, db: Session = Depends(get_db)
 ) -> Analysis:
     """Validate the request and run the AI engine over stored full-text papers."""
     try:
-        result = analysis_service.run_analysis(db, payload.paper_ids, payload.topic)
+        result = analysis_service.run_analysis(db, payload.paper_ids, payload.topic, offline_only=payload.mode == "offline")
     except analysis_service.PaperNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except analysis_service.MetadataOnlyPaper as exc:

@@ -15,4 +15,6 @@ Only saved papers with extractable full text can be analyzed. Search results are
 
 Gap suggestions are research hypotheses within the analyzed set. Evidence page numbers are one-based PDF pages. Verbatim quotes can differ from extracted text only in whitespace. Empty arrays and warnings represent unavailable information.
 
+Set `AnalysisRequest.mode` to `offline` to use keyword-ranked PDF excerpts without an AI provider. The default `auto` uses AI synthesis when available and returns an evidence report if synthesis fails. An evidence report has `mode: "offline"`, includes `evidence_excerpts` with source page numbers, and contains no generated gaps.
+
 Errors use HTTP 400, 404, 422, or 503 and an object with a human-readable string `detail`.
