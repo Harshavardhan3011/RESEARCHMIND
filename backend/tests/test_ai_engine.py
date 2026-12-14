@@ -124,6 +124,40 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(result, FIXTURE["analysis"])
 
 
+class DeterministicAnalysisTests(unittest.TestCase):
+    def test_offline_analysis_extracts_structured_sections_with_evidence(self):
+        papers = [{
+            "paper_id": "P001",
+            "title": "Burnout study",
+            "authors": [],
+            "year": None,
+            "abstract": None,
+            "source_url": None,
+            "content_status": "full_text",
+            "pages": [{
+                "page_number": 2,
+                "text": (
+                    "We developed a random forest model and trained it on 500 participant surveys. "
+                    "The accuracy was 91 percent. We found that workload predicted burnout. "
+                    "The study did not evaluate remote workers."
+                ),
+            }],
+        }]
+
+        from backend.ai_engine.analysis import analyze_excerpts
+        result = analyze_excerpts(papers, "burnout")
+        summary = result["summaries"][0]
+        self.assertIn("random forest", summary["methodology"][0].lower())
+        self.assertTrue(summary["datasets"])
+        self.assertTrue(summary["findings"])
+        self.assertTrue(summary["limitations"])
+        self.assertTrue(summary["summary"])
+        self.assertTrue(all(
+            item["quote"] in papers[0]["pages"][0]["text"]
+            for item in result["evidence_excerpts"]
+        ))
+
+
 class AnalysisTests(unittest.TestCase):
     def setUp(self):
         self.papers = deepcopy(FIXTURE["paper_records"])

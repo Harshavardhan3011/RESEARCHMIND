@@ -7,6 +7,7 @@ than invented. A document with no extractable text is marked ``metadata_only``.
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -60,6 +61,22 @@ def _extract_year(doc: "fitz.Document") -> int | None:
     return None
 
 
+def _ocr_page(page: "fitz.Page") -> str:
+    """Run local Tesseract OCR when it is installed and OCR is enabled."""
+    if os.environ.get("RESEARCHMIND_ENABLE_OCR", "1").strip().lower() in {"0", "false", "no", "off"}:
+        return ""
+    try:
+        import pytesseract
+        from PIL import Image
+        from io import BytesIO
+
+        pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+        image = Image.open(BytesIO(pixmap.tobytes("png")))
+        return pytesseract.image_to_string(image)
+    except Exception:
+        return ""
+
+
 def process_pdf(filename: str, data: bytes, max_size_bytes: int) -> ExtractedPDF:
     """Validate and extract a single PDF.
 
@@ -101,6 +118,10 @@ def process_pdf(filename: str, data: bytes, max_size_bytes: int) -> ExtractedPDF
         has_text = False
         for index, page in enumerate(doc):
             text = page.get_text() or ""
+            if len(text.strip()) < 40:
+                ocr_text = _ocr_page(page)
+                if ocr_text.strip():
+                    text = ocr_text
             if text.strip():
                 has_text = True
             pages.append({"page_number": index + 1, "text": text})

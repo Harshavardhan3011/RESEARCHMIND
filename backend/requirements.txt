@@ -12,6 +12,7 @@ pydantic-settings>=2.2,<3.0
 # PDF processing and multipart uploads
 PyMuPDF>=1.24,<2.0
 python-multipart>=0.0.9
+pytesseract>=0.3.10,<1
 
 # HTTP client (search adapter / tests)
 httpx>=0.27,<1.0
