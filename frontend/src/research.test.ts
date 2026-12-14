@@ -38,20 +38,18 @@ describe('fixture research flow', () => {
     const { papers } = await listPapers()
     state.loadSelection('crop disease', papers)
     expect(useWorkspace.getState().paperIds).toEqual(['P001', 'P002'])
+    state.selectPapers([{ ...papers[0], paper_id: 'uploaded-pdf' }, result.papers[0]])
+    expect(useWorkspace.getState().paperIds).toEqual(['P001', 'P002', 'uploaded-pdf'])
     expect(await searchPapers('completely unrelated phrase')).toEqual({ papers: [] })
   })
 
-  it('reports partial uploads and requires fixture inputs for a report', async () => {
+  it('rejects real uploads in the sample demo and accepts only sample papers for sample reports', async () => {
     vi.stubEnv('VITE_API_MODE', 'mock')
     const { uploadPapers, listPapers } = await import('./services/papers')
     const { runAnalysis } = await import('./services/analysis')
-    const result = await uploadPapers([
-      new File(['%PDF-1.4'], 'preview.pdf'), new File(['bad header'], 'invalid.pdf'),
-    ], vi.fn())
-    expect(result.papers.map((paper) => paper.content_status)).toEqual(['metadata_only'])
-    expect(result.errors).toEqual(['invalid.pdf is missing a PDF signature.'])
-    expect((await listPapers()).papers).toHaveLength(3)
-    await expect(runAnalysis({ paper_ids: [result.papers[0].paper_id], topic: 'crop disease' })).rejects.toThrow('Fixture analysis')
+    await expect(uploadPapers([new File(['%PDF-1.4'], 'preview.pdf')], vi.fn())).rejects.toThrow('cannot upload PDFs')
+    expect((await listPapers()).papers).toHaveLength(2)
+    await expect(runAnalysis({ paper_ids: ['uploaded-paper'], topic: 'crop disease' })).rejects.toThrow('Fixture analysis')
     const single = await runAnalysis({ paper_ids: ['P001'], topic: 'crop disease' })
     expect(single.gaps).toEqual([])
     expect(single.warnings).toHaveLength(1)
@@ -67,7 +65,8 @@ describe('live API integration', () => {
     const { searchPapers, uploadPapers } = await import('./services/papers')
     const { runAnalysis } = await import('./services/analysis')
     const adapter = vi.fn(async (config) => ({
-      config, data: { papers: [], errors: [] }, headers: {}, status: 200, statusText: 'OK',
+      config, data: config.url === '/api/analysis/run' ? { paper_ids: ['P001'] } : { papers: [], errors: [] },
+      headers: {}, status: 200, statusText: 'OK',
     }))
     api.defaults.adapter = adapter
     const files = [new File(['a'], 'a.pdf'), new File(['b'], 'b.pdf')]
@@ -78,6 +77,16 @@ describe('live API integration', () => {
     expect(adapter.mock.calls[0][0].params).toEqual({ q: 'crop disease', limit: 10 })
     expect(adapter.mock.calls[1][0].data.getAll('files').map((file: File) => file.name)).toEqual(['a.pdf', 'b.pdf'])
     expect(JSON.parse(adapter.mock.calls[2][0].data)).toEqual({ paper_ids: ['P001'], topic: 'crop disease' })
+  })
+
+  it('rejects reports returned for other papers', async () => {
+    vi.stubEnv('VITE_API_MODE', 'live')
+    const { api } = await import('./services/api')
+    const { runAnalysis } = await import('./services/analysis')
+    api.defaults.adapter = async (config) => ({
+      config, data: { paper_ids: ['P001', 'P002'] }, headers: {}, status: 200, statusText: 'OK',
+    })
+    await expect(runAnalysis({ paper_ids: ['uploaded-pdf'], topic: 'crop disease' })).rejects.toThrow('selected PDFs')
   })
 
   it('preserves API errors and filters unsafe source links', async () => {

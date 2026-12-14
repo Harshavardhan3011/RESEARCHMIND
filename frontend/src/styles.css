@@ -269,6 +269,10 @@ details > p { margin-top: 5px; color: var(--muted); }
 .matrix details ul { padding-left: 16px; margin-top: 5px; list-style: disc; }
 .gap-card { display: grid; gap: 14px; }
 .gap-description { font-size: 15px; }
+.demo-banner { margin-bottom: 16px; }
+.report-help summary { cursor: pointer; font-weight: 650; }
+.report-help p, .report-help .notice, .report-summaries ul { margin-top: 10px; }
+.report-summaries ul { padding-inline-start: 22px; }
 .recommendation { padding: 10px 13px; border-radius: 8px; background: var(--soft); }
 .recommendation p { margin-top: 3px; }
 .gap-evidence { display: grid; gap: 8px; }

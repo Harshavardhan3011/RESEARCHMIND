@@ -19,6 +19,7 @@ export function AnalysisPage() {
   const topic = useWorkspace((state) => state.topic)
   const setTopic = useWorkspace((state) => state.setTopic)
   const setReport = useWorkspace((state) => state.setReport)
+  const clearReport = useWorkspace((state) => state.clearReport)
   const togglePaper = useWorkspace((state) => state.togglePaper)
   const loadSelection = useWorkspace((state) => state.loadSelection)
   const { query, selected } = useSelection()
@@ -31,11 +32,12 @@ export function AnalysisPage() {
   function submitAnalysis() {
     if (!canRun) return
     const request: AnalysisRequest = { topic: topic.trim(), paper_ids: selected.map((paper) => paper.paper_id) }
+    clearReport()
     mutation.mutate(request, { onSuccess: () => navigate('/insights') })
   }
 
   return <div className="page-stack">
-    <PageHeading title="AI analysis" description="Extract study details, compare selected papers, and verify evidence for proposed gaps."
+    <PageHeading title="AI analysis" description={mockMode ? "Try the workflow with the built-in sample papers." : "The app reads your selected PDFs and explains what each study did and found."}
       action={mockMode ? <Button variant="outline" onClick={() => loadSelection(sampleTopic, samplePapers)} disabled={pending}>Load sample study</Button> : undefined} />
     <form className="panel page-stack" onSubmit={(event) => { event.preventDefault(); submitAnalysis() }}>
       <div className="section-heading"><span className="feature-icon lavender"><FlaskConical size={21} /></span><div><h2>Configure analysis</h2><p>{selected.length} full-text {selected.length === 1 ? 'paper' : 'papers'} selected</p></div></div>
@@ -47,10 +49,10 @@ export function AnalysisPage() {
         {query.isSuccess && (selected.length ? selected.map((paper) => <PaperRow key={paper.paper_id} paper={paper} checked onSelect={pending ? undefined : () => togglePaper(paper)} />)
           : <Empty title="Select at least one full-text paper">Choose saved papers in your library.</Empty>)}
       </div>
-      {selected.length === 1 && <Notice>One paper supports summarization. Select another paper for comparison and gap discovery.</Notice>}
+      {selected.length === 1 && <Notice>One paper gives you a summary. Select at least two papers to compare them and look for what still needs testing.</Notice>}
       {mutation.isError && <Notice error retry={canRun ? submitAnalysis : undefined}>{errorMessage(mutation.error)}</Notice>}
       {pending && <div className="analysis-pending" role="status"><LoaderCircle className="spinner" size={20} /> Analyzing your papers and checking evidence…</div>}
-      <div className="form-actions"><Button type="submit" disabled={!canRun}><FlaskConical size={17} /> {pending ? 'Analyzing…' : 'Run AI analysis'}</Button></div>
+      <div className="form-actions"><Button type="submit" disabled={!canRun}><FlaskConical size={17} /> {pending ? 'Analyzing…' : mockMode ? 'Run sample analysis' : 'Analyze selected PDFs'}</Button></div>
     </form>
   </div>
 }

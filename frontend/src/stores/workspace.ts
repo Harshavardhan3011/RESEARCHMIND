@@ -12,6 +12,8 @@ interface WorkspaceState {
   toast: string | null
   setTopic: (topic: string) => void
   togglePaper: (paper: Paper) => void
+  selectPapers: (papers: Paper[]) => void
+  clearReport: () => void
   loadSelection: (topic: string, papers: Paper[]) => void
   setReport: (topic: string, analysis: Analysis) => void
   markEvidenceReviewed: () => void
@@ -40,6 +42,10 @@ export const useWorkspace = create<WorkspaceState>()(persist((set) => ({
     paperIds: papers.filter((paper) => paper.content_status === 'full_text').map((paper) => paper.paper_id),
     toast: 'Sample topic and papers loaded.',
   }),
+  selectPapers: (papers) => set(({ paperIds }) => ({
+    paperIds: [...new Set([...paperIds, ...papers.filter((paper) => paper.content_status === 'full_text').map((paper) => paper.paper_id)])],
+  })),
+  clearReport: () => set({ report: null, evidenceReviewed: false, toast: null }),
   setReport: (topic, analysis) => set({ report: { topic, analysis }, evidenceReviewed: false, toast: 'Analysis report ready.' }),
   markEvidenceReviewed: () => set({ evidenceReviewed: true }),
   dismissToast: () => set({ toast: null }),

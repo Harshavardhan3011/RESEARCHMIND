@@ -2,7 +2,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, type FormEvent 
 import { useQuery } from '@tanstack/react-query'
 import { ArrowUpRight, BookOpen, CheckCircle2, ChevronDown, CircleHelp, FlaskConical, GitCompareArrows, LayoutDashboard, Lightbulb, Menu, Moon, Orbit, Search, Sun, X } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { health, mockMode } from '../../services/api'
+import { health, liveWorkspaceUrl, mockMode } from '../../services/api'
 import { useWorkspace } from '../../stores/workspace'
 import { Button } from '../ui/button'
 import { Skeleton } from '../ui/states'
@@ -87,11 +87,14 @@ export function Shell() {
         </div>
         <div className="topbar-actions">
           <form className="global-search" onSubmit={submitSearch}><Search size={16} /><input ref={input} aria-label="Global paper search" placeholder="Search papers or topics" value={search} onChange={(event) => setSearch(event.target.value)} /><kbd>Ctrl K</kbd></form>
-          <span className={'mode-badge' + (mockMode ? ' mock' : '')} title={mockMode ? 'Illustrative fixture data' : apiHealth.data?.status === 'ok' ? 'API connected' : apiHealth.isPending ? 'Checking API' : 'API unavailable'}><i />{mockMode ? 'Fixture mode' : apiHealth.data?.status === 'ok' ? 'Live API' : apiHealth.isPending ? 'Connecting' : 'API offline'}</span>
+          <span className={'mode-badge' + (mockMode ? ' mock' : '')}><i />{mockMode ? 'Sample demo' : apiHealth.data?.status === 'ok' ? 'Live API' : apiHealth.isPending ? 'Connecting' : 'API offline'}</span>
           <Button aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} variant="icon" onClick={toggleTheme}>{theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}</Button>
         </div>
       </header>
-      <main className="content" id="main-content"><Suspense fallback={<Skeleton />}><Outlet /></Suspense></main>
+      <main className="content" id="main-content">
+        {mockMode && <div className="notice demo-banner"><div><strong>Sample demo.</strong> Try the example papers here. <a className="inline-link" href={liveWorkspaceUrl}>Open the live workspace to analyze your own PDFs</a>.</div></div>}
+        <Suspense fallback={<Skeleton />}><Outlet /></Suspense>
+      </main>
     </div>
     <dialog className="help-dialog panel" ref={dialog} onClose={() => setHelp(false)} onCancel={() => setHelp(false)}>
       <div className="section-heading"><h2>Research workflow</h2><Button variant="ghost" onClick={() => setHelp(false)}>Close <ChevronDown size={16} /></Button></div>

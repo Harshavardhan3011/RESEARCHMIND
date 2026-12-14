@@ -185,7 +185,7 @@ The Docker image serves the React workspace and FastAPI on the same origin. The 
 demo uses the existing labeled sample studies and comparison fixtures. Its API serves
 health and academic metadata search, with upload and analysis writes disabled.
 
-Build that variant with `--build-arg VITE_API_MODE=mock --build-arg RESEARCHMIND_PUBLIC_DEMO=1`.
+Build that variant with `--build-arg RESEARCHMIND_PUBLIC_DEMO=1`.
 The default Docker build supports the normal upload and analysis workflow. On Render,
 set `RESEARCHMIND_SITE_PASSWORD` in the service's Environment settings to a unique
 password of at least 16 characters. Open the HTTPS URL and sign in with username

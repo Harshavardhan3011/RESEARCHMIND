@@ -3,7 +3,7 @@ import { Search } from 'lucide-react'
 import type { Summary } from '../../types/contracts'
 
 const fields = [
-  ['methodology', 'Methodology'], ['datasets', 'Datasets'], ['findings', 'Findings'], ['limitations', 'Limitations'],
+  ['methodology', 'How they tested it'], ['datasets', 'What data they used'], ['findings', 'What they found'], ['limitations', 'Limits of the study'],
 ] as const
 
 export function ComparisonMatrix({ summaries, titleFor }: { summaries: Summary[]; titleFor: (id: string) => string }) {

@@ -4,9 +4,13 @@ COPY frontend/package*.json ./frontend/
 RUN npm --prefix frontend ci
 COPY frontend ./frontend
 COPY contracts ./contracts
-ARG VITE_API_MODE=live
-ENV VITE_API_MODE=${VITE_API_MODE} VITE_API_BASE_URL=/
-RUN npm --prefix frontend run build
+ARG RESEARCHMIND_PUBLIC_DEMO=0
+ENV VITE_API_BASE_URL=/
+RUN if [ "$RESEARCHMIND_PUBLIC_DEMO" = "1" ]; then \
+      VITE_API_MODE=mock npm --prefix frontend run build; \
+    else \
+      VITE_API_MODE=live npm --prefix frontend run build; \
+    fi
 
 FROM python:3.12-slim-bookworm
 WORKDIR /app/backend

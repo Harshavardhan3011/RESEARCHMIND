@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 export const mockMode = import.meta.env.VITE_API_MODE === 'mock'
+export const liveWorkspaceUrl = 'https://researchmind-6ecb.onrender.com/library'
 const baseURL = import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:8000'
 export const api = axios.create({ baseURL, timeout: 30_000 })
 
