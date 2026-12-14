@@ -249,3 +249,16 @@ def test_explicit_offline_upload_analysis_never_calls_ai(env, monkeypatch):
     assert body["gaps"] == []
     assert {item["paper_id"] for item in body["evidence_excerpts"]} == set(ids)
     assert {item["page"] for item in body["evidence_excerpts"]} == {1}
+
+
+def test_offline_excludes_reference_list_and_keeps_appendix(env):
+    session = env.Session()
+    add_paper(session, "P001", [
+        (1, "We observed burnout in a campus study.\nReferences\nA cited article about burnout and attendance."),
+        (2, "Another cited article about burnout and exam performance."),
+        (3, "Appendix A\nOur results showed burnout varied across years."),
+    ])
+    session.close()
+    response = env.client.post("/api/analysis/run", json={"paper_ids": ["P001"], "topic": "burnout", "mode": "offline"})
+    assert response.status_code == 200
+    assert {row["page"] for row in response.json()["evidence_excerpts"]} == {1, 3}
