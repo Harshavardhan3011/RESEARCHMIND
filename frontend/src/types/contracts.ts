@@ -15,6 +15,11 @@ export interface Summary {
   datasets: string[]
   findings: string[]
   limitations: string[]
+  objectives?: string[]
+  algorithms?: string[]
+  performance_metrics?: string[]
+  future_work?: string[]
+  evidence?: Evidence[]
 }
 
 export interface Evidence {
@@ -28,6 +33,7 @@ export interface Gap {
   description: string
   recommendation: string
   evidence: Evidence[]
+  basis?: 'stated' | 'inferred'
 }
 
 export interface Analysis {
@@ -37,6 +43,7 @@ export interface Analysis {
   warnings: string[]
   mode?: 'offline'
   evidence_excerpts?: Evidence[]
+  providers_used?: Array<'openai' | 'gemini' | 'local' | 'deterministic'>
 }
 
 export interface AnalysisRequest {

@@ -223,7 +223,10 @@ def test_provider_failure_returns_grounded_excerpts(env, monkeypatch, exc_name):
     validate(body, "Analysis")
     assert body["mode"] == "offline"
     assert body["gaps"] == []
-    assert body["warnings"] == ["AI synthesis unavailable. provider down"]
+    assert body["warnings"] == [
+        "AI synthesis unavailable. provider down",
+        "Select at least two full-text papers to generate comparison gaps.",
+    ]
     assert body["evidence_excerpts"] == [{"paper_id": "P001", "page": 4, "quote": "Our results showed the crop model worked."}]
 
 

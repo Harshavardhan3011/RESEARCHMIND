@@ -13,7 +13,7 @@ export function Comparison() {
   const titleFor = (id: string) => library.data?.papers.find((paper) => paper.paper_id === id)?.title ?? id
   const summaries = report?.analysis.summaries ?? []
   return <div className="page-stack">
-    <PageHeading title="Paper comparison" description={report?.analysis.mode === 'offline' ? "Compare direct quotes grouped by keywords. Check each PDF when an excerpt needs more context." : "Compare the methods, datasets, findings, and limitations reported for each study."}
+    <PageHeading title="Paper comparison" description={report?.analysis.mode === 'offline' ? "Compare source-grounded local extractions. Check the cited PDF pages when reviewing a finding." : "Compare the objectives, methods, datasets, findings, and limitations reported for each study."}
       action={<Button variant="outline" asChild><Link to={report ? '/insights' : '/analysis'}>{report ? 'View research insights' : 'Set up analysis'} <ArrowRight size={17} /></Link></Button>} />
     <section className="panel page-stack">
       {report && <div className="section-heading"><div><h2>Comparison matrix</h2><p>Topic · {report.topic}</p></div></div>}

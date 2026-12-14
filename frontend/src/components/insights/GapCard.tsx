@@ -11,7 +11,7 @@ const gapLabels: Record<Gap['type'], string> = {
 
 export function GapCard({ gap, lookup, onEvidenceOpen }: { gap: Gap; lookup: (id: string) => Paper | undefined; onEvidenceOpen: () => void }) {
   return <article className="panel gap-card">
-    <div className="section-heading"><span className="feature-icon peach"><Lightbulb size={21} /></span><div><h3>Open question</h3><p>{gapLabels[gap.type]}</p></div></div>
+    <div className="section-heading"><span className="feature-icon peach"><Lightbulb size={21} /></span><div><h3>Open question</h3><p>{gapLabels[gap.type]} · {gap.basis === 'stated' ? 'Author-stated' : 'Inferred hypothesis'}</p></div></div>
     <p className="gap-description">{gap.description}</p>
     <div className="recommendation"><h4>What you could test next</h4><p>{gap.recommendation}</p></div>
     <div className="gap-evidence"><h4><Quote size={17} /> Where to check the evidence</h4>

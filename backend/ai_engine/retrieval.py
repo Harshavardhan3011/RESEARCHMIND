@@ -2,6 +2,7 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 import os
+from pathlib import Path
 import re
 from threading import Lock
 
@@ -94,8 +95,35 @@ def _normalize(vectors):
 def encode_texts(texts):
     """Pool embedding windows so longer chunks are scored beyond their first 256 tokens."""
     try:
+        local_enabled = os.environ.get(
+            "RESEARCHMIND_ENABLE_LOCAL_MODELS", "true"
+        ).strip().lower() in {"1", "true", "yes", "on"}
+        if not local_enabled:
+            raise ModelUnavailable(
+                "Local embedding models are disabled.",
+                category="disabled",
+                retryable=False,
+            )
+        model_path = os.environ.get("RESEARCHMIND_EMBEDDING_MODEL_PATH", "").strip()
+        allow_download = os.environ.get("RESEARCHMIND_ALLOW_MODEL_DOWNLOAD", "false").strip().lower() in {
+            "1", "true", "yes", "on",
+        }
+        if not model_path:
+            if not allow_download:
+                raise ModelUnavailable(
+                    "No local embedding model is configured and model downloads are disabled.",
+                    category="local_model_missing",
+                    retryable=False,
+                )
+            model_path = MODEL_NAME
+        elif not Path(model_path).is_dir():
+            raise ModelUnavailable(
+                "The configured local embedding model directory does not exist.",
+                category="local_model_missing",
+                retryable=False,
+            )
         with MODEL_LOCK:
-            model = _load_model(os.environ.get("RESEARCHMIND_EMBEDDING_MODEL_PATH") or MODEL_NAME)
+            model = _load_model(model_path)
             tokenizer = model.tokenizer
             capacity = model.max_seq_length - tokenizer.num_special_tokens_to_add(pair=False)
             windows = []
@@ -118,6 +146,8 @@ def encode_texts(texts):
             )
         groups = np.split(vectors, np.cumsum(counts)[:-1])
         return np.stack([group.mean(axis=0) for group in groups])
+    except ModelUnavailable:
+        raise
     except Exception as exc:
         raise ModelUnavailable("Could not load or run the MiniLM embedding model.") from exc
 

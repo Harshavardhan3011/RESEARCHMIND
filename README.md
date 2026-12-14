@@ -14,7 +14,7 @@
 
 RESEARCHMIND is an AI-powered research-gap discovery engine for students, researchers, and academic professionals. It helps them discover, analyze, and compare scientific papers, then explore research opportunities grounded in evidence from the selected literature.
 
-The project combines academic paper discovery, structured information extraction, semantic search, hybrid retrieval, and retrieval-augmented generation (RAG). A language model extracts study details and proposes candidate gaps. Citation checks trace supporting quotes to the cited PDF pages, and a separate review assesses whether the passages support each proposed gap.
+The project combines academic paper discovery, structured information extraction, semantic search, hybrid retrieval, and retrieval-augmented generation (RAG). Analysis tries OpenAI, Google Gemini, available local models, and deterministic NLP in order. Citation checks trace supporting quotes to the cited PDF pages, and a separate review assesses whether the passages support each proposed gap. The application remains useful without external API keys.
 
 ## Problem and approach
 
@@ -27,7 +27,7 @@ RESEARCHMIND brings academic search, PDF analysis, structured comparison, and ev
 | Area | Workspace behavior |
 | --- | --- |
 | **Discover and collect** | Find academic papers, follow source links, upload multiple research PDFs, and select saved full-text papers in an interactive workspace. |
-| **Extract and summarize** | Produce AI-assisted paper summaries and extract methods, datasets, findings, and limitations. |
+| **Extract and summarize** | Extract objectives, methods, algorithms, datasets, results, metrics, findings, limitations, and future work with page-level evidence. |
 | **Compare studies** | Review extracted fields side by side in a cross-paper comparison matrix. |
 | **Identify and verify gaps** | Surface evidence-backed research-gap hypotheses with page-level citations and recommended research directions. |
 | **Report findings** | Print a research intelligence report with summaries, recommendations, source evidence, and analysis warnings. |
@@ -61,11 +61,14 @@ flowchart TB
         direction TB
         Chunk["Text chunking"] --> Embed["Semantic embeddings"]
         Embed --> Retrieve["Hybrid retrieval · Dense and BM25"]
-        Retrieve --> Extract["LLM-based information extraction"]
+        Retrieve --> Extract["Provider-routed extraction"]
         Extract --> Compare["Cross-paper analysis"]
         Compare --> Generate["Research-gap generation"]
         Generate --> Verify["Evidence and citation verification"]
     end
+
+    Retrieve -->|"Provider unavailable"| Local["Local ML / deterministic NLP"]
+    Local --> Extract
 
     Verify -->|"Structured analysis"| API
     API -->|"Summaries, gaps, citations, warnings"| Frontend
@@ -175,7 +178,7 @@ See the [research and QA report](research/documentation/research-report.md) for 
 
 ## Run the integrated app locally
 
-1. Follow the [backend setup](backend/README.md#4-local-setup) and start the API from `backend/` on port 8000. Add a server-side LLM key and model in the ignored `.env` file to enable live analysis.
+1. Follow the [backend setup](backend/README.md#4-local-setup) and start the API from `backend/` on port 8000. OpenAI and Gemini keys are optional; automatic provider failover uses whichever are configured and falls back to local or deterministic analysis.
 2. Follow the [frontend setup](frontend/README.md#local-development) and open `http://localhost:5173`. The default frontend connects to the running API.
 3. Search OpenAlex and arXiv, upload full-text PDFs, select the saved papers, and start analysis. Search results contain discovery metadata. Upload PDFs to make their full text eligible for analysis.
 

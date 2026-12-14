@@ -52,6 +52,11 @@ class Summary(BaseModel):
     datasets: list[str]
     findings: list[str]
     limitations: list[str]
+    objectives: list[str] = Field(default_factory=list)
+    algorithms: list[str] = Field(default_factory=list)
+    performance_metrics: list[str] = Field(default_factory=list)
+    future_work: list[str] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
 
 
 class Gap(BaseModel):
@@ -63,6 +68,7 @@ class Gap(BaseModel):
     description: str = Field(min_length=1)
     recommendation: str = Field(min_length=1)
     evidence: list[Evidence] = Field(min_length=1)
+    basis: Literal["stated", "inferred"] = "inferred"
 
 
 class Analysis(BaseModel):
@@ -76,3 +82,4 @@ class Analysis(BaseModel):
     warnings: list[str]
     mode: Literal["offline"] | None = None
     evidence_excerpts: list[Evidence] = Field(default_factory=list)
+    providers_used: list[Literal["openai", "gemini", "local", "deterministic"]] = Field(default_factory=list)

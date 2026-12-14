@@ -56,7 +56,7 @@ export function AnalysisPage() {
       {pending && <div className="analysis-pending" role="status"><LoaderCircle className="spinner" size={20} /> Analyzing your papers and checking evidence…</div>}
       <div className="form-actions">
         <Button type="submit" disabled={!canRun}><FlaskConical size={17} /> {pending ? 'Analyzing…' : mockMode ? 'Run sample analysis' : 'Analyze selected PDFs'}</Button>
-        {!mockMode && <Button type="button" variant="outline" disabled={!canRun} onClick={() => submitAnalysis('offline')}>Analyze without OpenAI</Button>}
+        {!mockMode && <Button type="button" variant="outline" disabled={!canRun} onClick={() => submitAnalysis('offline')}>Analyze offline (no external AI)</Button>}
       </div>
       {!mockMode && <p className="muted-small">Without OpenAI, the report shows quotes and page numbers from your PDFs.</p>}
     </form>

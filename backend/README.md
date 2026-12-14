@@ -74,7 +74,7 @@ backend/
 
 - Python 3.11 or newer
 - pip
-- (Optional) A configured LLM provider for live analysis
+- (Optional) OpenAI and/or Gemini credentials for provider-routed live analysis
 - (Optional) Pre-downloaded MiniLM weights via `RESEARCHMIND_EMBEDDING_MODEL_PATH`
 
 ---
@@ -98,7 +98,7 @@ pip install -r requirements.txt
 
 # Configure the environment
 cp .env.example .env
-# Then edit .env and set at least RESEARCHMIND_LLM_API_KEY and RESEARCHMIND_LLM_MODEL
+# Then edit .env to configure the optional provider keys and routing policy
 ```
 
 ### Run the server
@@ -123,9 +123,10 @@ python -m pytest tests -v
 python -m unittest discover -s backend/tests -p "test_ai_engine*.py" -v
 ```
 
-The first real retrieval downloads MiniLM weights. Tests mock the LLM and the
-search adapter, so no live provider or academic API is called. Two real-retrieval
-tests are skipped unless `RESEARCHMIND_REAL_RETRIEVAL=1`.
+Inference does not download MiniLM weights by default. Install weights with the
+setup script and set `RESEARCHMIND_EMBEDDING_MODEL_PATH` to use local embeddings.
+Tests mock the external providers and search adapter; two real-retrieval tests
+are skipped unless `RESEARCHMIND_REAL_RETRIEVAL=1`.
 
 ---
 
@@ -136,17 +137,30 @@ server and are never returned to the frontend.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `RESEARCHMIND_LLM_API_KEY` | _(empty)_ | LLM provider API key |
-| `RESEARCHMIND_LLM_MODEL` | _(empty)_ | Chat model id with JSON-object support |
+| `RESEARCHMIND_LLM_API_KEY` | _(empty)_ | OpenAI API key |
+| `RESEARCHMIND_LLM_MODEL` | _(empty)_ | OpenAI chat model id |
 | `RESEARCHMIND_LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible HTTPS base URL |
+| `GEMINI_API_KEY` | _(empty)_ | Google Gemini API key |
+| `GEMINI_MODEL` | `gemini-4-hydrogen` | Gemini chat model id |
+| `GEMINI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` | Gemini OpenAI-compatible endpoint |
+| `RESEARCHMIND_ANALYSIS_MODE` | `auto` | `auto` provider failover or `offline` local-only analysis |
+| `RESEARCHMIND_ALLOW_EXTERNAL_LLM` | `true` | Allow OpenAI/Gemini calls |
+| `RESEARCHMIND_PROVIDER_ORDER` | `openai,gemini,local,deterministic` | Provider priority |
+| `RESEARCHMIND_ENABLE_LOCAL_MODELS` | `true` | Allow installed local embedding models |
+| `RESEARCHMIND_ENABLE_DETERMINISTIC` | `true` | Enable the guaranteed no-network fallback |
+| `RESEARCHMIND_ALLOW_MODEL_DOWNLOAD` | `false` | Explicit opt-in to download weights during inference |
+| `RESEARCHMIND_PROVIDER_RETRIES` | `1` | Maximum retry count for transient provider errors |
+| `RESEARCHMIND_ANALYSIS_TIMEOUT_SECONDS` | `300` | Overall analysis provider-call budget |
 | `RESEARCHMIND_EMBEDDING_MODEL_PATH` | _(empty)_ | Local MiniLM weights path |
 | `DATABASE_URL` | `sqlite:///./researchmind.db` | SQLAlchemy database URL |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated explicit origins |
 | `MAX_UPLOAD_SIZE_MB` | `20` | Per-file upload limit |
 
 Configuration is validated at startup (non-empty DB URL, positive upload limit,
-no wildcard CORS). Missing LLM credentials do not block startup; analysis returns
-HTTP 503 until they are configured.
+no wildcard CORS). Missing provider credentials do not block startup; analysis
+continues through the configured order and reaches deterministic NLP by default.
+Set `mode: "offline"` in an analysis request to guarantee that external providers
+are not called.
 
 ---
 
@@ -204,10 +218,11 @@ For arXiv queries use one server worker unless all workers share a rate limiter.
 ## 9. AI engine integration
 
 `POST /api/analysis/run` rebuilds normalized `PaperRecord` dictionaries from
-SQLite (preserving page numbers) and calls the existing
-`ai_engine.analyze(papers, topic)`. The route is synchronous so the engine's
-synchronous inference/provider calls run in FastAPI's threadpool. Engine output
-(summaries, gaps, evidence, warnings) is preserved verbatim. Error mapping:
+SQLite (preserving page numbers) and calls the shared provider-routed analysis
+engine. It tries OpenAI, Gemini, available local models, and deterministic NLP
+per stage, so later-stage failures do not repeat completed and validated work.
+Engine output includes provider attribution and verified evidence. The route is
+synchronous so model/provider calls run in FastAPI's threadpool. Error mapping:
 
 | Condition | HTTP |
 | --- | --- |
@@ -216,7 +231,8 @@ synchronous inference/provider calls run in FastAPI's threadpool. Engine output
 | `InvalidPaperInput` | 422 |
 | `ModelUnavailable` / `ProviderResponseError` | 503 |
 
-Provider failures never return fabricated analysis.
+Invalid inputs remain HTTP 422. Provider errors are logged without credentials or
+document contents; deterministic analysis is the default final fallback.
 
 ---
 

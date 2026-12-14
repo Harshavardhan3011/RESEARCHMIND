@@ -3,12 +3,14 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 from backend.ai_engine import InvalidPaperInput, ModelUnavailable, ProviderResponseError, analyze
 from backend.ai_engine.provider import ChatProvider
+from backend.ai_engine.providers.gemini_provider import GeminiProvider
 from backend.ai_engine.retrieval import Passage, chunk_page, retrieve
 
 FIXTURE = json.loads(
@@ -41,6 +43,21 @@ def extract_responses():
             "findings": [],
             "limitations": [claim(text, second_page) for text in summary["limitations"]],
         }
+
+
+class ResponseRouter:
+    """Run test responses through the same stage validators as the real router."""
+
+    def __init__(self):
+        self.provider = Mock()
+        self.used = []
+        self.started_at = time.monotonic()
+
+    def generate(self, stage, instructions, data, validator):
+        result = validator(self.provider.generate(instructions, data))
+        if "openai" not in self.used:
+            self.used.append("openai")
+        return result
 
 
 class RetrievalTests(unittest.TestCase):
@@ -113,9 +130,11 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(retrieve(passages, "crop leaf disease detection", limit=1), [passages[1]])
 
     @unittest.skipUnless(os.environ.get("RESEARCHMIND_REAL_RETRIEVAL") == "1", "requires MiniLM")
-    @patch("backend.ai_engine.analysis.ChatProvider")
-    def test_fixture_with_real_retrieval_and_mock_llm(self, provider):
-        provider.return_value.generate.side_effect = [
+    @patch("backend.ai_engine.analysis.ProviderRouter")
+    def test_fixture_with_real_retrieval_and_mock_llm(self, provider_router):
+        router = ResponseRouter()
+        provider_router.return_value = router
+        router.provider.generate.side_effect = [
             *extract_responses(),
             {"gaps": FIXTURE["analysis"]["gaps"]},
             {"reviews": [{"id": 1, "supported": True}]},
@@ -157,6 +176,87 @@ class DeterministicAnalysisTests(unittest.TestCase):
             for item in result["evidence_excerpts"]
         ))
 
+    @patch.dict(os.environ, {
+        "RESEARCHMIND_ANALYSIS_MODE": "auto",
+        "RESEARCHMIND_ALLOW_EXTERNAL_LLM": "true",
+        "RESEARCHMIND_ENABLE_LOCAL_MODELS": "false",
+        "RESEARCHMIND_ENABLE_DETERMINISTIC": "true",
+        "RESEARCHMIND_LLM_API_KEY": "configured-openai-key",
+        "RESEARCHMIND_LLM_MODEL": "test-model",
+        "GEMINI_API_KEY": "configured-gemini-key",
+    }, clear=True)
+    @patch("backend.ai_engine.analysis.retrieve", side_effect=ModelUnavailable("no embeddings"))
+    def test_offline_analysis_compares_explicit_limitations_with_page_citations(self, _retrieve):
+        from backend.ai_engine.analysis import analyze_excerpts
+
+        papers = [{
+            "paper_id": "P001",
+            "content_status": "full_text",
+            "pages": [{
+                "page_number": 2,
+                "text": "The study did not evaluate images from outdoor farms.",
+            }],
+        }, {
+            "paper_id": "P002",
+            "content_status": "full_text",
+            "pages": [{
+                "page_number": 5,
+                "text": "All field images came from one farm during one growing season.",
+            }],
+        }]
+
+        with patch(
+            "backend.ai_engine.provider_router.OpenAIProvider",
+            side_effect=AssertionError("offline analysis attempted OpenAI"),
+        ) as openai, patch(
+            "backend.ai_engine.provider_router.GeminiProvider",
+            side_effect=AssertionError("offline analysis attempted Gemini"),
+        ) as gemini:
+            result = analyze_excerpts(papers, "crop disease")
+
+        self.assertEqual(result["mode"], "offline")
+        self.assertEqual(result["providers_used"], ["deterministic"])
+        self.assertEqual(len(result["summaries"]), 2)
+        self.assertEqual(len(result["gaps"]), 1)
+        self.assertEqual(result["gaps"][0]["basis"], "inferred")
+        self.assertEqual(
+            {item["paper_id"] for item in result["gaps"][0]["evidence"]},
+            {"P001", "P002"},
+        )
+        self.assertEqual(
+            {item["page"] for item in result["gaps"][0]["evidence"]},
+            {2, 5},
+        )
+        openai.assert_not_called()
+        gemini.assert_not_called()
+
+    @patch.dict(os.environ, {
+        "RESEARCHMIND_ANALYSIS_MODE": "auto",
+        "RESEARCHMIND_ALLOW_EXTERNAL_LLM": "true",
+        "RESEARCHMIND_ENABLE_LOCAL_MODELS": "false",
+        "RESEARCHMIND_ENABLE_DETERMINISTIC": "true",
+        "RESEARCHMIND_PROVIDER_RETRIES": "0",
+    }, clear=True)
+    @patch("backend.ai_engine.analysis.retrieve", side_effect=ModelUnavailable("no embeddings"))
+    def test_auto_mode_uses_deterministic_engine_when_external_keys_are_missing(self, _retrieve):
+        from backend.ai_engine.analysis import analyze
+
+        papers = [{
+            "paper_id": "P001",
+            "content_status": "full_text",
+            "pages": [{
+                "page_number": 3,
+                "text": "We developed a random forest model for crop disease classification.",
+            }],
+        }]
+
+        result = analyze(papers, "crop disease")
+
+        self.assertEqual(result["providers_used"], ["deterministic"])
+        self.assertNotIn("mode", result)
+        self.assertTrue(result["summaries"][0]["summary"])
+        self.assertTrue(result["summaries"][0]["methodology"])
+
 
 class AnalysisTests(unittest.TestCase):
     def setUp(self):
@@ -165,11 +265,13 @@ class AnalysisTests(unittest.TestCase):
         retrieve_patch = patch(
             "backend.ai_engine.analysis.retrieve", side_effect=lambda passages, _: passages,
         )
-        provider_patch = patch("backend.ai_engine.analysis.ChatProvider")
+        provider_patch = patch("backend.ai_engine.analysis.ProviderRouter")
         self.addCleanup(retrieve_patch.stop)
         self.addCleanup(provider_patch.stop)
         retrieve_patch.start()
-        self.provider = provider_patch.start().return_value
+        self.router = ResponseRouter()
+        provider_patch.start().return_value = self.router
+        self.provider = self.router.provider
 
     def test_fixture_matches_analysis_contract(self):
         gap = deepcopy(FIXTURE["analysis"]["gaps"][0])
@@ -177,7 +279,15 @@ class AnalysisTests(unittest.TestCase):
         self.provider.generate.side_effect = [
             *extract_responses(), {"gaps": [gap]}, {"reviews": [{"id": 1, "supported": True}]},
         ]
-        self.assertEqual(analyze(self.papers, self.topic), FIXTURE["analysis"])
+        result = analyze(self.papers, self.topic)
+        expected = FIXTURE["analysis"]
+        self.assertEqual(result["paper_ids"], expected["paper_ids"])
+        self.assertEqual(result["gaps"], [dict(expected["gaps"][0], basis="inferred")])
+        self.assertEqual(result["providers_used"], ["openai"])
+        for actual, expected_summary in zip(result["summaries"], expected["summaries"]):
+            for field in ("paper_id", "summary", "methodology", "datasets", "findings", "limitations"):
+                self.assertEqual(actual[field], expected_summary[field])
+            self.assertTrue(actual["evidence"])
         audit = self.provider.generate.call_args.args[1]["candidates"][0]
         self.assertIn(audit["evidence"][0]["quote"], audit["evidence"][0]["context"])
 
@@ -193,7 +303,7 @@ class AnalysisTests(unittest.TestCase):
         ]
         result = analyze(self.papers, self.topic)
         self.assertEqual(result["gaps"], [])
-        self.assertIn("No research gap hypothesis had verifiable evidence.", result["warnings"])
+        self.assertIn("Research-gap generation was unavailable; verified summaries are still available.", result["warnings"])
         self.assertEqual(self.provider.generate.call_count, 3)
 
     def test_reviews_reject_valid_quotes_with_an_unsupported_claim(self):
@@ -205,7 +315,7 @@ class AnalysisTests(unittest.TestCase):
             {"reviews": [{"id": 2, "supported": False}, {"id": 1, "supported": True}]},
         ]
         result = analyze(self.papers, self.topic)
-        self.assertEqual(result["gaps"], [valid])
+        self.assertEqual(result["gaps"], [dict(valid, basis="inferred")])
         self.assertIn("Removed a candidate gap whose citations did not support its claim.", result["warnings"])
 
     def test_missing_invalid_or_unavailable_review_withholds_gaps(self):
@@ -221,18 +331,18 @@ class AnalysisTests(unittest.TestCase):
                 ]
                 result = analyze(self.papers, self.topic)
                 self.assertEqual(result["gaps"], [])
-                self.assertEqual(result["summaries"], FIXTURE["analysis"]["summaries"])
+                for actual, expected in zip(result["summaries"], FIXTURE["analysis"]["summaries"]):
+                    for field in ("paper_id", "summary", "methodology", "datasets", "findings", "limitations"):
+                        self.assertEqual(actual[field], expected[field])
                 self.assertTrue(any("withheld" in warning for warning in result["warnings"]))
 
     def test_missing_summary_evidence_and_one_paper_return_warnings(self):
         response = next(extract_responses())
         response["summary"]["evidence"]["page"] = 20
         self.provider.generate.return_value = response
-        result = analyze(self.papers[:1], self.topic)
-        self.assertEqual(result["summaries"][0]["summary"], "")
-        self.assertEqual(result["gaps"], [])
+        with self.assertRaises(ProviderResponseError):
+            analyze(self.papers[:1], self.topic)
         self.assertEqual(self.provider.generate.call_count, 1)
-        self.assertIn("Insufficient evidence for a written summary of P001.", result["warnings"])
 
     def test_rejects_empty_input_and_metadata_only_records(self):
         for records in ([], FIXTURE["search"]["papers"]):
@@ -252,6 +362,33 @@ class AnalysisTests(unittest.TestCase):
 
 
 class ProviderTests(unittest.TestCase):
+    @patch.dict(os.environ, {
+        "RESEARCHMIND_LLM_API_KEY": "openai-key",
+        "RESEARCHMIND_LLM_MODEL": "openai-model",
+        "GEMINI_API_KEY": "gemini-key",
+        "GEMINI_MODEL": "gemini-4-hydrogen",
+    }, clear=True)
+    @patch("backend.ai_engine.provider.build_opener")
+    def test_gemini_uses_its_own_model_endpoint_and_credentials(self, build_opener):
+        provider = GeminiProvider()
+        build_opener.return_value.open.return_value = BytesIO(json.dumps({
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": '{"gaps":[]}'},
+            }],
+        }).encode())
+
+        self.assertEqual(provider.generate("Return JSON.", {}), {"gaps": []})
+
+        request = build_opener.return_value.open.call_args.args[0]
+        self.assertEqual(
+            request.full_url,
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        )
+        self.assertEqual(request.get_header("Authorization"), "Bearer gemini-key")
+        self.assertEqual(json.loads(request.data)["model"], "gemini-4-hydrogen")
+        self.assertEqual(os.environ["RESEARCHMIND_LLM_API_KEY"], "openai-key")
+
     @patch.dict(os.environ, {
         "RESEARCHMIND_LLM_API_KEY": "test-key",
         "RESEARCHMIND_LLM_MODEL": "test-model",
